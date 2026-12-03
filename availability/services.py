@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime, time, timedelta
 
 from django.db.models import QuerySet
 from datetime import date, datetime
@@ -54,3 +54,26 @@ def get_working_intervals_for_date(
         intervals.append((start, end))
 
     return intervals
+
+def get_time_off_for_date(
+    membership: StudioMembership,
+    target_date: date,
+) -> QuerySet[TimeOff]:
+
+    day_start = timezone.make_aware(
+        datetime.combine(target_date, time.min)
+    )
+
+    next_date = target_date + timedelta(days=1)
+
+    day_end = timezone.make_aware(
+        datetime.combine(next_date, time.min)
+    )
+
+    time_off_qs = TimeOff.objects.filter(
+        membership=membership,
+        start_at__lt=day_end,
+        end_at__gt=day_start,
+    ).order_by("start_at")
+
+    return time_off_qs
