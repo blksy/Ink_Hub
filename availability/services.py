@@ -77,3 +77,23 @@ def get_time_off_for_date(
     ).order_by("start_at")
 
     return time_off_qs
+
+def subtract_interval(
+    working_interval: tuple[datetime, datetime],
+    blocked_interval: tuple[datetime, datetime],
+) -> list[tuple[datetime, datetime]]:
+    working_start, working_end = working_interval
+    blocked_start, blocked_end = blocked_interval
+
+    if blocked_start >= working_end or blocked_end <= working_start:
+        return [working_interval]
+    
+    remaining_intervals = []
+
+    if blocked_start > working_start:
+        remaining_intervals.append((working_start, blocked_start))
+
+    if blocked_end < working_end:
+        remaining_intervals.append((blocked_end, working_end))
+
+    return remaining_intervals
