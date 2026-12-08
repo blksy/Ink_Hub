@@ -12,7 +12,15 @@ def get_working_hours_for_date(
     membership: StudioMembership,
     target_date: date,
 ) -> QuerySet[WorkingHours]:
+    """Retrieve active working hours for a membership on a given date.
 
+    Args:
+        membership: The professional's studio membership.
+        target_date: The date for which to retrieve working hours.
+
+    Returns:
+        A queryset of active working hours ordered by start time.
+    """
     weekday = target_date.weekday()
 
     working_hours_qs = WorkingHours.objects.filter(
@@ -27,7 +35,15 @@ def get_working_intervals_for_date(
     membership: StudioMembership,
     target_date: date,
 ) -> list[tuple[datetime, datetime]]:
+    """Convert working hours into timezone-aware datetime intervals.
 
+    Args:
+        membership: The professional's studio membership.
+        target_date: The date for which to calculate working intervals.
+
+    Returns:
+        A list of working intervals represented by start and end datetimes.
+    """
     working_hours_qs = get_working_hours_for_date(
         membership,
         target_date,
@@ -59,7 +75,15 @@ def get_time_off_for_date(
     membership: StudioMembership,
     target_date: date,
 ) -> QuerySet[TimeOff]:
+    """Retrieve time off periods overlapping the specified date.
 
+    Args:
+        membership: The professional's studio membership.
+        target_date: The date to check for overlapping absences.
+
+    Returns:
+        A queryset of overlapping time off periods ordered by start time.
+    """
     day_start = timezone.make_aware(
         datetime.combine(target_date, time.min)
     )
@@ -82,6 +106,18 @@ def subtract_interval(
     working_interval: tuple[datetime, datetime],
     blocked_interval: tuple[datetime, datetime],
 ) -> list[tuple[datetime, datetime]]:
+    """Subtract a blocked interval from a working interval.
+
+    Both intervals are assumed to have valid, comparable boundaries.
+    Intervals touching only at their endpoints do not overlap.
+
+    Args:
+        working_interval: The original working interval.
+        blocked_interval: The interval to subtract.
+
+    Returns:
+        A list containing zero, one, or two remaining intervals.
+    """
     working_start, working_end = working_interval
     blocked_start, blocked_end = blocked_interval
 
@@ -97,3 +133,47 @@ def subtract_interval(
         remaining_intervals.append((blocked_end, working_end))
 
     return remaining_intervals
+
+def get_available_intervals_for_date(
+    membership: StudioMembership,
+    target_date: date,
+) -> list[tuple[datetime, datetime]]:
+    """Calculate available working intervals for a given date.
+
+    Subtracts all overlapping time off periods from the
+    professional's scheduled working hours.
+
+    Existing bookings are not considered.
+
+    Args:
+        membership: The professional's studio membership.
+        target_date: The date for which to calculate availability.
+
+    Returns:
+        A list of available datetime intervals in chronological order.
+        An empty list if no working time remains.
+    """
+    available_intervals = get_working_intervals_for_date(
+        membership, target_date
+    )
+    time_offs = get_time_off_for_date(
+        membership, target_date
+    )
+
+    for time_off in time_offs:
+        blocked_interval = (
+            time_off.start_at,
+            time_off.end_at,
+        )
+        new_available_intervals = []
+
+        for working_interval in available_intervals:
+            remaining_intervals = subtract_interval(
+                working_interval,
+                blocked_interval,
+            )
+            new_available_intervals.extend(remaining_intervals)
+
+        available_intervals = new_available_intervals
+
+    return available_intervals
