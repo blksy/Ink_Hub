@@ -12,172 +12,70 @@ class SubtractIntervalTests(SimpleTestCase):
         """Create an aware datetime for the fixed test date."""
         return timezone.make_aware(datetime(2026, 12, 7, hour, minute))
 
-    def test_non_overlapping_interval_before_work(self):
-        # Arrange
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(6),
-            self.make_datetime(8),
-        )
-
-        expected = [working_interval]
-
-        # Act
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        # Assert
-        self.assertEqual(result, expected)
-
-    def test_non_overlapping_interval_after_work(self):
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(18),
-            self.make_datetime(20),
-        )
-
-        expected = [working_interval]
-
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        self.assertEqual(result, expected)
-
-    def test_adjacent_interval_before_work(self):
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(7),
-            self.make_datetime(9),
-        )
-
-        expected = [working_interval]
-
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        self.assertEqual(result, expected)
-
-    def test_adjacent_interval_after_work(self):
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(17),
-            self.make_datetime(19),
-        )
-
-        expected = [working_interval]
-
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        self.assertEqual(result, expected)
-
-    def test_overlap_at_start_of_work(self):
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(7),
-            self.make_datetime(10),
-        )
-
-        expected = [
-            (self.make_datetime(10), self.make_datetime(17)),
+    def test_subtract_interval_scenarios(self):
+        cases = [
+            (
+                "before_work",
+                (6, 8),
+                [(9, 17)],
+            ),
+            (
+                "after_work",
+                (18, 20),
+                [(9, 17)],
+            ),
+            (
+                "adjacent_before",
+                (7, 9),
+                [(9, 17)],
+            ),
+            (
+                "adjacent_after",
+                (17, 19),
+                [(9, 17)],
+            ),
+            (
+                "overlap_start",
+                (7, 10),
+                [(10, 17)],
+            ),
+            (
+                "overlap_end",
+                (16, 18),
+                [(9, 16)],
+            ),
+            (
+                "inside_work",
+                (11, 15),
+                [(9, 11), (15, 17)],
+            ),
+            (
+                "covers_entire_work",
+                (8, 18),
+                [],
+            ),
         ]
-
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        self.assertEqual(result, expected)
-
-    def test_overlap_at_end_of_work(self):
         working_interval = (
             self.make_datetime(9),
             self.make_datetime(17),
         )
+        for name, blocked, expected in cases:
+            with self.subTest(scenario=name):
+                blocked_start, blocked_end = blocked
 
-        blocked_interval = (
-            self.make_datetime(16),
-            self.make_datetime(18),
-        )
+                blocked_interval = (
+                    self.make_datetime(blocked_start),
+                    self.make_datetime(blocked_end),
+                )
 
-        expected = [
-            (self.make_datetime(9), self.make_datetime(16)),
-        ]
+                expected_intervals = [
+                    (self.make_datetime(start), self.make_datetime(end))
+                    for start, end in expected
+                ]
 
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
+                result = subtract_interval(
+                    working_interval,
+                    blocked_interval,
+                )
 
-        self.assertEqual(result, expected)
-
-    def test_blocked_interval_inside_work(self):
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(11),
-            self.make_datetime(15),
-        )
-
-        expected = [
-            (self.make_datetime(9), self.make_datetime(11)),
-            (self.make_datetime(15), self.make_datetime(17)),
-        ]
-
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        self.assertEqual(result, expected)
-
-    def test_blocked_interval_covers_entire_work(self):
-        working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
-        )
-
-        blocked_interval = (
-            self.make_datetime(8),
-            self.make_datetime(18),
-        )
-
-        expected = []
-
-        result = subtract_interval(
-            working_interval,
-            blocked_interval,
-        )
-
-        self.assertEqual(result, expected)
+                self.assertEqual(result, expected_intervals)
