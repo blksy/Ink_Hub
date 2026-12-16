@@ -1,6 +1,8 @@
 from django import forms
 from django.contrib.auth.password_validation import validate_password
+
 from .models import User
+
 
 class UserRegistrationForm(forms.ModelForm):
     password1 = forms.CharField(
@@ -27,9 +29,7 @@ class UserRegistrationForm(forms.ModelForm):
         password2 = cleaned_data.get("password2")
 
         if password1 and password2 and password1 != password2:
-            raise forms.ValidationError(
-                "Passwords do not match."
-            )
+            raise forms.ValidationError("Passwords do not match.")
 
         if password1:
             validate_password(password1)

@@ -3,13 +3,13 @@ from datetime import time
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 
+from artists.models import ProfessionalProfile
 from availability.models import WorkingHours
 from studios.models import Studio, StudioMembership
-from artists.models import ProfessionalProfile
 from users.models import User
 
-class WorkingHoursModelTests(TestCase):
 
+class WorkingHoursModelTests(TestCase):
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user(
@@ -40,7 +40,7 @@ class WorkingHoursModelTests(TestCase):
         working_hours.save()
 
         self.assertEqual(
-           WorkingHours.objects.count(),
+            WorkingHours.objects.count(),
             1,
         )
 
@@ -48,11 +48,11 @@ class WorkingHoursModelTests(TestCase):
         working_hours = WorkingHours(
             membership=self.membership,
             weekday=0,
-            start_time=time(15,0),
-            end_time=time(9,0),
+            start_time=time(15, 0),
+            end_time=time(9, 0),
         )
 
-        with self.assertRaises(ValidationError)  as context:
+        with self.assertRaises(ValidationError) as context:
             working_hours.full_clean()
 
         self.assertIn(
@@ -64,8 +64,8 @@ class WorkingHoursModelTests(TestCase):
         working_hours = WorkingHours(
             membership=self.membership,
             weekday=7,
-            start_time=time(9,0),
-            end_time=time(15,0),
+            start_time=time(9, 0),
+            end_time=time(15, 0),
         )
 
         with self.assertRaises(ValidationError) as context:
@@ -77,7 +77,7 @@ class WorkingHoursModelTests(TestCase):
         )
 
     def test_overlapping_hours_are_rejected(self):
-        working_hour1 = WorkingHours.objects.create(
+        WorkingHours.objects.create(
             membership=self.membership,
             weekday=0,
             start_time=time(9, 0),
@@ -100,25 +100,25 @@ class WorkingHoursModelTests(TestCase):
         )
 
         self.assertEqual(
-           WorkingHours.objects.count(),
+            WorkingHours.objects.count(),
             1,
         )
 
     def test_adjacent_hours_are_allowed(self):
-        working_hour1 = WorkingHours.objects.create(
+        WorkingHours.objects.create(
             membership=self.membership,
             weekday=0,
             start_time=time(9, 0),
             end_time=time(13, 0),
         )
-        
+
         working_hour2 = WorkingHours(
-           membership=self.membership,
-           weekday=0,
-           start_time=time(13, 0),
-           end_time=time(16, 0),
+            membership=self.membership,
+            weekday=0,
+            start_time=time(13, 0),
+            end_time=time(16, 0),
         )
-        
+
         working_hour2.full_clean()
         working_hour2.save()
 
@@ -135,7 +135,7 @@ class WorkingHoursModelTests(TestCase):
             end_time=time(13, 0),
             is_active=False,
         )
-                
+
         working_hour2 = WorkingHours(
             membership=self.membership,
             weekday=0,
@@ -183,8 +183,8 @@ class WorkingHoursModelTests(TestCase):
 
     def test_different_memberships_can_have_same_hours(self):
         second_user = User.objects.create_user(
-        email="second_employee@example.com",
-        role=User.Role.PROFESSIONAL,
+            email="second_employee@example.com",
+            role=User.Role.PROFESSIONAL,
         )
 
         second_profile = ProfessionalProfile.objects.create(
@@ -204,7 +204,7 @@ class WorkingHoursModelTests(TestCase):
             start_time=time(9, 0),
             end_time=time(15, 0),
         )
-    
+
         working_hour1.full_clean()
         working_hour1.save()
 

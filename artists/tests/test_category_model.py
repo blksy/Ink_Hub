@@ -3,7 +3,6 @@ from django.test import TestCase
 
 from artists.models import Category, ProfessionalProfile
 
-
 User = get_user_model()
 
 
@@ -84,5 +83,3 @@ class CategoryModelTests(TestCase):
             professional_two,
             tattoo.professionals.all(),
         )
-
-

@@ -1,7 +1,7 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from artists.models import Category, ProfessionalProfile, PortfolioItem, Service
+from artists.models import Category, PortfolioItem, ProfessionalProfile, Service
 from studios.models import Studio, StudioMembership
 from users.models import User
 
@@ -105,9 +105,7 @@ class StudioDetailViewTests(TestCase):
 
         response = self.client.get(self.url)
 
-        self.assertTrue(
-            response.context["can_manage_studio"]
-        )
+        self.assertTrue(response.context["can_manage_studio"])
 
     def test_employee_cannot_manage_studio(self):
         employee_user = User.objects.create_user(
@@ -131,14 +129,10 @@ class StudioDetailViewTests(TestCase):
 
         response = self.client.get(self.url)
 
-        self.assertFalse(
-            response.context["can_manage_studio"]
-        )
+        self.assertFalse(response.context["can_manage_studio"])
 
     def test_inactive_membership_is_not_displayed(self):
-        self.owner_membership.status = (
-            StudioMembership.Status.INACTIVE
-        )
+        self.owner_membership.status = StudioMembership.Status.INACTIVE
         self.owner_membership.save()
 
         response = self.client.get(self.url)

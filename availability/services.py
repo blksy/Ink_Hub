@@ -1,10 +1,9 @@
 from datetime import date, datetime, time, timedelta
 
 from django.db.models import QuerySet
-from datetime import date, datetime
 from django.utils import timezone
 
-from availability.models import WorkingHours, TimeOff
+from availability.models import TimeOff, WorkingHours
 from studios.models import StudioMembership
 
 
@@ -31,6 +30,7 @@ def get_working_hours_for_date(
 
     return working_hours_qs
 
+
 def get_working_intervals_for_date(
     membership: StudioMembership,
     target_date: date,
@@ -52,7 +52,6 @@ def get_working_intervals_for_date(
     intervals = []
 
     for working_hours in working_hours_qs:
-
         start = timezone.make_aware(
             datetime.combine(
                 target_date,
@@ -71,6 +70,7 @@ def get_working_intervals_for_date(
 
     return intervals
 
+
 def get_time_off_for_date(
     membership: StudioMembership,
     target_date: date,
@@ -84,15 +84,11 @@ def get_time_off_for_date(
     Returns:
         A queryset of overlapping time off periods ordered by start time.
     """
-    day_start = timezone.make_aware(
-        datetime.combine(target_date, time.min)
-    )
+    day_start = timezone.make_aware(datetime.combine(target_date, time.min))
 
     next_date = target_date + timedelta(days=1)
 
-    day_end = timezone.make_aware(
-        datetime.combine(next_date, time.min)
-    )
+    day_end = timezone.make_aware(datetime.combine(next_date, time.min))
 
     time_off_qs = TimeOff.objects.filter(
         membership=membership,
@@ -101,6 +97,7 @@ def get_time_off_for_date(
     ).order_by("start_at")
 
     return time_off_qs
+
 
 def subtract_interval(
     working_interval: tuple[datetime, datetime],
@@ -123,7 +120,7 @@ def subtract_interval(
 
     if blocked_start >= working_end or blocked_end <= working_start:
         return [working_interval]
-    
+
     remaining_intervals = []
 
     if blocked_start > working_start:
@@ -133,6 +130,7 @@ def subtract_interval(
         remaining_intervals.append((blocked_end, working_end))
 
     return remaining_intervals
+
 
 def get_available_intervals_for_date(
     membership: StudioMembership,
@@ -153,12 +151,8 @@ def get_available_intervals_for_date(
         A list of available datetime intervals in chronological order.
         An empty list if no working time remains.
     """
-    available_intervals = get_working_intervals_for_date(
-        membership, target_date
-    )
-    time_offs = get_time_off_for_date(
-        membership, target_date
-    )
+    available_intervals = get_working_intervals_for_date(membership, target_date)
+    time_offs = get_time_off_for_date(membership, target_date)
 
     for time_off in time_offs:
         blocked_interval = (

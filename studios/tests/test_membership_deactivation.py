@@ -1,9 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from users.models import User
 from artists.models import ProfessionalProfile
 from studios.models import Studio, StudioMembership
+from users.models import User
 
 
 class StudioMembershipDeactivateViewTests(TestCase):
@@ -12,43 +12,43 @@ class StudioMembershipDeactivateViewTests(TestCase):
             name="Gentlemen Barber",
             location="Poznań",
         )
-           
+
         self.owner_user = User.objects.create_user(
             email="owner@example.com",
             password="TestPassword123!",
             role=User.Role.PROFESSIONAL,
         )
-   
+
         self.owner_profile = ProfessionalProfile.objects.create(
-           user=self.owner_user,
+            user=self.owner_user,
         )
-   
+
         self.owner_membership = StudioMembership.objects.create(
-           studio=self.studio,
-           professional=self.owner_profile,
-           role=StudioMembership.Role.OWNER,
-           status=StudioMembership.Status.ACTIVE,
+            studio=self.studio,
+            professional=self.owner_profile,
+            role=StudioMembership.Role.OWNER,
+            status=StudioMembership.Status.ACTIVE,
         )
-   
+
         self.employee_user = User.objects.create_user(
             email="employee@example.com",
-           password="TestPassword123!",
-           role=User.Role.PROFESSIONAL,
+            password="TestPassword123!",
+            role=User.Role.PROFESSIONAL,
         )
-   
+
         self.employee_profile = ProfessionalProfile.objects.create(
             user=self.employee_user,
         )
-   
+
         self.employee_membership = StudioMembership.objects.create(
             studio=self.studio,
             professional=self.employee_profile,
             role=StudioMembership.Role.EMPLOYEE,
             status=StudioMembership.Status.ACTIVE,
         )
-   
+
         self.client.force_login(self.owner_user)
-   
+
         self.url = reverse(
             "studios:studio-membership-update",
             kwargs={
@@ -56,14 +56,14 @@ class StudioMembershipDeactivateViewTests(TestCase):
                 "pk": self.employee_membership.pk,
             },
         )
-   
+
         self.url = reverse(
             "studios:studio-membership-deactivate",
-             kwargs={
-             "studio_pk": self.studio.pk,
-             "pk": self.employee_membership.pk,
-          },
-       )
+            kwargs={
+                "studio_pk": self.studio.pk,
+                "pk": self.employee_membership.pk,
+            },
+        )
 
     def test_owner_can_deactivate_employee(self):
         response = self.client.post(self.url)
@@ -195,7 +195,7 @@ class StudioMembershipDeactivateViewTests(TestCase):
         self.assertEqual(
             self.employee_membership.status,
             StudioMembership.Status.ACTIVE,
-        ) 
+        )
 
     def test_cannot_deactivate_inactive_employee(self):
         self.employee_membership.status = StudioMembership.Status.INACTIVE

@@ -19,7 +19,6 @@ from studios.models import (
     StudioMembership,
 )
 
-
 User = get_user_model()
 
 
@@ -84,7 +83,7 @@ class PortfolioItemFormTests(TestCase):
             "test.jpg",
             image_file.read(),
             content_type="image/jpeg",
-    )
+        )
 
     def test_form_contains_expected_fields(self):
         form = PortfolioItemForm()
@@ -99,7 +98,7 @@ class PortfolioItemFormTests(TestCase):
                 "service",
                 "styles",
                 "final_price",
-                "sessions_count", 
+                "sessions_count",
             },
         )
 
@@ -132,7 +131,7 @@ class PortfolioItemFormTests(TestCase):
             },
             professional=self.professional,
         )
-    
+
         self.assertTrue(form.is_valid(), form.errors)
 
     def test_portfolio_form_allows_empty_price_and_sessions(self):
@@ -179,9 +178,7 @@ class PortfolioItemFormTests(TestCase):
             duration_minutes=60,
         )
 
-        form = PortfolioItemForm(
-            professional=self.professional
-        )
+        form = PortfolioItemForm(professional=self.professional)
 
         queryset = form.fields["service"].queryset
 
@@ -191,10 +188,8 @@ class PortfolioItemFormTests(TestCase):
     def test_service_field_is_empty_without_professional(self):
         form = PortfolioItemForm()
 
-        self.assertFalse(
-            form.fields["service"].queryset.exists()
-        )
-    
+        self.assertFalse(form.fields["service"].queryset.exists())
+
     def test_service_field_excludes_unassigned_service_from_same_studio(self):
         unassigned_service = Service.objects.create(
             studio=self.studio,

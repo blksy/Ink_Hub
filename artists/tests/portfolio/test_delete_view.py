@@ -2,8 +2,7 @@ from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
-from artists.models import ProfessionalProfile, PortfolioItem
-
+from artists.models import PortfolioItem, ProfessionalProfile
 
 User = get_user_model()
 
@@ -69,9 +68,7 @@ class PortfolioItemDeleteViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertFalse(
-            PortfolioItem.objects.filter(
-                pk=self.portfolio_item.pk
-            ).exists()
+            PortfolioItem.objects.filter(pk=self.portfolio_item.pk).exists()
         )
 
     def test_professional_cannot_delete_another_professionals_portfolio_item(self):
@@ -101,8 +98,4 @@ class PortfolioItemDeleteViewTests(TestCase):
 
         self.assertEqual(response.status_code, 404)
 
-        self.assertTrue(
-            PortfolioItem.objects.filter(
-                pk=other_item.pk
-            ).exists()
-        )
+        self.assertTrue(PortfolioItem.objects.filter(pk=other_item.pk).exists())

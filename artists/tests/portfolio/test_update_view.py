@@ -3,8 +3,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
 from django.urls import reverse
 
-from artists.models import ProfessionalProfile, PortfolioItem, TattooStyle
-
+from artists.models import PortfolioItem, ProfessionalProfile
 
 User = get_user_model()
 
@@ -56,14 +55,12 @@ class PortfolioItemUpdateViewTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
 
-
     def test_client_cannot_access_portfolio_update_view(self):
         self.client.force_login(self.client_user)
 
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 403)
-
 
     def test_professional_can_access_own_portfolio_item(self):
         self.client.force_login(self.professional_user)
@@ -75,7 +72,6 @@ class PortfolioItemUpdateViewTests(TestCase):
             response,
             "professionals/portfolio_item_form.html",
         )
-
 
     def test_professional_can_update_own_portfolio_item(self):
         self.client.force_login(self.professional_user)

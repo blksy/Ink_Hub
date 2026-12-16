@@ -1,8 +1,7 @@
-
 from io import BytesIO
 
-from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
+from PIL import Image
 
 
 def create_test_image(

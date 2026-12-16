@@ -1,15 +1,21 @@
+from django.core.exceptions import PermissionDenied
 from django.db import IntegrityError, models, transaction
 from django.http import HttpResponseForbidden
-from django.urls import reverse
-from django.core.exceptions import PermissionDenied
 from django.shortcuts import get_object_or_404, redirect
-from django.views.generic import CreateView, DetailView, UpdateView, ListView, View
+from django.urls import reverse
+from django.views.generic import CreateView, DetailView, ListView, UpdateView, View
 
-from .forms import EmployeeServiceForm, StudioForm, StudioInvitationForm, StudioMembershipRoleForm
-from .models import EmployeeService, Studio, StudioInvitation, StudioMembership
-from .mixins import ActiveStudioMembershipRequiredMixin, StudioManagementRequiredMixin
 from artists.mixins import ProfessionalRequiredMixin
 from artists.models import PortfolioItem
+
+from .forms import (
+    EmployeeServiceForm,
+    StudioForm,
+    StudioInvitationForm,
+    StudioMembershipRoleForm,
+)
+from .mixins import ActiveStudioMembershipRequiredMixin, StudioManagementRequiredMixin
+from .models import EmployeeService, Studio, StudioInvitation, StudioMembership
 
 
 class StudioCreateView(
@@ -70,10 +76,7 @@ class StudioDetailView(DetailView):
 
         user = self.request.user
 
-        if (
-            user.is_authenticated
-            and hasattr(user, "professional_profile")
-        ):
+        if user.is_authenticated and hasattr(user, "professional_profile"):
             current_membership = memberships.filter(
                 professional=user.professional_profile,
             ).first()
@@ -103,42 +106,48 @@ class StudioDetailView(DetailView):
         if not can_manage_studio:
             if current_membership:
                 employee_services = employee_services.filter(
-                    (
-                        models.Q(is_active=True)
-                        & models.Q(service__is_active=True)
-                    )
+                    (models.Q(is_active=True) & models.Q(service__is_active=True))
                     | models.Q(membership=current_membership)
                 )
             else:
                 employee_services = employee_services.filter(
                     is_active=True,
                     service__is_active=True,
-            )
-                
-        portfolio_items = PortfolioItem.objects.filter(
-            studio=studio,
-        ).select_related(
-            "professional_profile",
-            "professional_profile__user",
-            "service",
-        ).prefetch_related(
-            "styles",
-        ).order_by("-created_at")
+                )
 
-        context.update({
-            "services": services,
-            "memberships": memberships,
-            "employee_services": employee_services,
-            "portfolio_items": portfolio_items,
-            "current_membership": current_membership,
-            "is_studio_member": is_studio_member,
-            "can_manage_studio": can_manage_studio,
-        })
+        portfolio_items = (
+            PortfolioItem.objects.filter(
+                studio=studio,
+            )
+            .select_related(
+                "professional_profile",
+                "professional_profile__user",
+                "service",
+            )
+            .prefetch_related(
+                "styles",
+            )
+            .order_by("-created_at")
+        )
+
+        context.update(
+            {
+                "services": services,
+                "memberships": memberships,
+                "employee_services": employee_services,
+                "portfolio_items": portfolio_items,
+                "current_membership": current_membership,
+                "is_studio_member": is_studio_member,
+                "can_manage_studio": can_manage_studio,
+            }
+        )
 
         return context
 
 
-class StudioUpdateView(ProfessionalRequiredMixin,  StudioManagementRequiredMixin, UpdateView):
+class StudioUpdateView(
+    ProfessionalRequiredMixin, StudioManagementRequiredMixin, UpdateView
+):
     model = Studio
     form_class = StudioForm
     template_name = "studios/studio_form.html"
@@ -147,13 +156,10 @@ class StudioUpdateView(ProfessionalRequiredMixin,  StudioManagementRequiredMixin
         return self.studio
 
     def get_success_url(self):
-        return reverse(
-            "studios:studio-detail",
-            kwargs={"pk": self.object.pk}
-        )
+        return reverse("studios:studio-detail", kwargs={"pk": self.object.pk})
 
 
-class StudioInvitationCreateView (StudioManagementRequiredMixin,CreateView):
+class StudioInvitationCreateView(StudioManagementRequiredMixin, CreateView):
     model = StudioInvitation
     form_class = StudioInvitationForm
     template_name = "studios/studio_invitation_form.html"
@@ -161,7 +167,7 @@ class StudioInvitationCreateView (StudioManagementRequiredMixin,CreateView):
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
         kwargs["studio"] = self.studio
-        return kwargs 
+        return kwargs
 
     def form_valid(self, form):
         form.instance.studio = self.studio
@@ -174,7 +180,10 @@ class StudioInvitationCreateView (StudioManagementRequiredMixin,CreateView):
         )
 
 
-class StudioEmployeeListView(StudioManagementRequiredMixin,ListView,):
+class StudioEmployeeListView(
+    StudioManagementRequiredMixin,
+    ListView,
+):
     model = StudioMembership
     template_name = "studios/studio_employee_list.html"
     context_object_name = "memberships"
@@ -192,21 +201,17 @@ class StudioEmployeeListView(StudioManagementRequiredMixin,ListView,):
         context = super().get_context_data(**kwargs)
         context["can_manage_studio"] = True
         context["studio"] = self.studio
-        context["is_owner"] = (
-            self.studio_membership.role == StudioMembership.Role.OWNER
-        )
+        context["is_owner"] = self.studio_membership.role == StudioMembership.Role.OWNER
         return context
 
 
 class StudioMembershipUpdateView(StudioManagementRequiredMixin, UpdateView):
-    allowed_roles = (
-        StudioMembership.Role.OWNER,
-    )
+    allowed_roles = (StudioMembership.Role.OWNER,)
     model = StudioMembership
     form_class = StudioMembershipRoleForm
     template_name = "studios/studio_membership_form.html"
 
-    def get_queryset(self): 
+    def get_queryset(self):
         return self.studio.memberships.filter(
             status=StudioMembership.Status.ACTIVE,
         ).exclude(
@@ -220,7 +225,6 @@ class StudioMembershipUpdateView(StudioManagementRequiredMixin, UpdateView):
         )
 
 
-  
 class StudioMembershipDeactivateView(
     StudioManagementRequiredMixin,
     View,
@@ -270,7 +274,7 @@ class EmployeeServiceCreateView(
             StudioMembership.Role.OWNER,
             StudioMembership.Role.MANAGER,
         )
-    
+
         if is_manager:
             target_membership = form.cleaned_data["membership"]
         else:
@@ -300,8 +304,7 @@ class EmployeeServiceCreateView(
         except IntegrityError:
             form.add_error(
                 "service",
-                "Nie udało się dodać usługi. "
-                "Sprawdź, czy nie została już przypisana.",
+                "Nie udało się dodać usługi. Sprawdź, czy nie została już przypisana.",
             )
             return self.form_invalid(form)
 
@@ -398,14 +401,10 @@ class StudioInvitationAcceptView(
             invitation.status = StudioInvitation.Status.EXPIRED
             invitation.save(update_fields=["status"])
 
-            return HttpResponseForbidden(
-                "Zaproszenie wygasło."
-            )
+            return HttpResponseForbidden("Zaproszenie wygasło.")
 
         if invitation.role == StudioMembership.Role.OWNER:
-            raise PermissionDenied(
-                "Nie można przyjąć zaproszenia jako właściciel."
-            )
+            raise PermissionDenied("Nie można przyjąć zaproszenia jako właściciel.")
 
         professional = request.user.professional_profile
 
@@ -422,9 +421,7 @@ class StudioInvitationAcceptView(
 
         if not created:
             if membership.status == StudioMembership.Status.ACTIVE:
-                raise PermissionDenied(
-                    "Jesteś już aktywnym członkiem tego studia."
-                )
+                raise PermissionDenied("Jesteś już aktywnym członkiem tego studia.")
 
             membership.role = invitation.role
             membership.status = StudioMembership.Status.ACTIVE

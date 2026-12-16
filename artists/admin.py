@@ -2,7 +2,7 @@ from django.contrib import admin
 
 from studios.models import StudioMembership
 
-from .models import ProfessionalProfile, PortfolioItem, TattooStyle, Category, Service
+from .models import Category, PortfolioItem, ProfessionalProfile, Service, TattooStyle
 
 
 @admin.register(ProfessionalProfile)
@@ -16,12 +16,15 @@ class ProfessionalProfileAdmin(admin.ModelAdmin):
 
     @admin.display(description="Studia")
     def get_studios(self, obj):
-        return ", ".join(
-            membership.studio.name
-            for membership in obj.studio_memberships.filter(
-                status=StudioMembership.Status.ACTIVE
-            ).select_related("studio")
-        ) or "Brak studia"
+        return (
+            ", ".join(
+                membership.studio.name
+                for membership in obj.studio_memberships.filter(
+                    status=StudioMembership.Status.ACTIVE
+                ).select_related("studio")
+            )
+            or "Brak studia"
+        )
 
 
 @admin.register(TattooStyle)
@@ -62,9 +65,9 @@ class PortfolioItemAdmin(admin.ModelAdmin):
 
 @admin.register(Category)
 class CategoryAdmin(admin.ModelAdmin):
-      list_display = ("name", "slug")
-      search_fields = ("name",)
-      prepopulated_fields = {"slug": ("name",)}
+    list_display = ("name", "slug")
+    search_fields = ("name",)
+    prepopulated_fields = {"slug": ("name",)}
 
 
 @admin.register(Service)

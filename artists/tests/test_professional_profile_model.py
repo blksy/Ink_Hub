@@ -6,12 +6,10 @@ from django.test import TestCase
 from artists.models import ProfessionalProfile, TattooStyle
 from clients.models import ClientProfile
 
-
 User = get_user_model()
 
 
 class ProfessionalProfileModelTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             email="artist@example.com",
@@ -51,10 +49,10 @@ class ProfessionalProfileModelTests(TestCase):
 
         profile = ProfessionalProfile.objects.create(
             user=self.user,
-    )
+        )
 
         self.assertEqual(str(profile), "Jan Kowalski")
-        
+
     def test_string_representation_uses_email_when_full_name_name_is_empty(self):
         profile = ProfessionalProfile.objects.create(
             user=self.user,
@@ -69,7 +67,7 @@ class ProfessionalProfileModelTests(TestCase):
             role=User.Role.CLIENT,
         )
 
-        professional = ProfessionalProfile.objects.create(user = client)
+        professional = ProfessionalProfile.objects.create(user=client)
         client.refresh_from_db()
 
         self.assertEqual(client.role, User.Role.CLIENT)
@@ -79,10 +77,16 @@ class ProfessionalProfileModelTests(TestCase):
     def test_professional_can_have_multiple_styles(self):
         profile = ProfessionalProfile.objects.create(
             user=self.user,
-       )
+        )
 
-        blackwork = TattooStyle.objects.create(name="Blackwork", slug="blackwork",)
-        realism = TattooStyle.objects.create(name="Realism", slug="realism",)
+        blackwork = TattooStyle.objects.create(
+            name="Blackwork",
+            slug="blackwork",
+        )
+        realism = TattooStyle.objects.create(
+            name="Realism",
+            slug="realism",
+        )
 
         profile.styles.add(blackwork, realism)
 
@@ -90,13 +94,12 @@ class ProfessionalProfileModelTests(TestCase):
         self.assertIn(blackwork, profile.styles.all())
         self.assertIn(realism, profile.styles.all())
 
-
     def test_style_can_belong_to_multiple_professionals(self):
         second_user = User.objects.create_user(
             email="secondartist@example.com",
             password="testpass123",
             role=User.Role.PROFESSIONAL,
-    )
+        )
 
         first_profile = ProfessionalProfile.objects.create(
             user=self.user,
@@ -106,7 +109,10 @@ class ProfessionalProfileModelTests(TestCase):
             user=second_user,
         )
 
-        blackwork = TattooStyle.objects.create(name="Blackwork", slug="blackwork",)
+        blackwork = TattooStyle.objects.create(
+            name="Blackwork",
+            slug="blackwork",
+        )
 
         first_profile.styles.add(blackwork)
         second_profile.styles.add(blackwork)
@@ -115,12 +121,17 @@ class ProfessionalProfileModelTests(TestCase):
         self.assertIn(first_profile, blackwork.professionals.all())
         self.assertIn(second_profile, blackwork.professionals.all())
 
-
     def test_tattoo_style_name_must_be_unique(self):
-        TattooStyle.objects.create(name="Blackwork", slug="blackwork",)
+        TattooStyle.objects.create(
+            name="Blackwork",
+            slug="blackwork",
+        )
 
         with self.assertRaises(IntegrityError):
-            TattooStyle.objects.create(name="Blackwork", slug="blackwork",)
+            TattooStyle.objects.create(
+                name="Blackwork",
+                slug="blackwork",
+            )
 
     def test_create_tattoo_style_with_slug(self):
         style = TattooStyle.objects.create(
@@ -133,9 +144,7 @@ class ProfessionalProfileModelTests(TestCase):
         self.assertEqual(str(style), "Fine Line")
 
     def test_professional_profile_without_phone_number(self):
-        professional  = ProfessionalProfile.objects.create(
-            user=self.user
-        )
+        professional = ProfessionalProfile.objects.create(user=self.user)
 
         self.assertEqual(professional.phone_number, "")
 
@@ -144,9 +153,7 @@ class ProfessionalProfileModelTests(TestCase):
             user=self.user,
         )
 
-        client_profile = ClientProfile.objects.create(
-            user=self.user
-        )
+        client_profile = ClientProfile.objects.create(user=self.user)
 
         self.assertEqual(self.user.client_profile, client_profile)
         self.assertEqual(self.user.professional_profile, professional_profile)
@@ -155,19 +162,17 @@ class ProfessionalProfileModelTests(TestCase):
     def test_deleting_client_profile_preserves_professional_profile(self):
         user = self.user
 
-        client_profile = ClientProfile.objects.create(
-            user=self.user
-        )
+        client_profile = ClientProfile.objects.create(user=self.user)
 
-        professional_profile = ProfessionalProfile.objects.create(
-            user=self.user
-        )
+        professional_profile = ProfessionalProfile.objects.create(user=self.user)
 
         client_profile_id = client_profile.pk
-        professional_profile_id =  professional_profile.pk
+        professional_profile_id = professional_profile.pk
 
         client_profile.delete()
 
-        self.assertTrue(ProfessionalProfile.objects.filter(pk=professional_profile_id).exists())
+        self.assertTrue(
+            ProfessionalProfile.objects.filter(pk=professional_profile_id).exists()
+        )
         self.assertFalse(ClientProfile.objects.filter(pk=client_profile_id).exists())
         self.assertTrue(User.objects.filter(pk=user.pk).exists())

@@ -1,4 +1,3 @@
-
 from datetime import timedelta
 
 from django.test import TestCase
@@ -11,7 +10,6 @@ from users.models import User
 
 
 class StudioInvitationAcceptRejectViewTests(TestCase):
-
     def setUp(self):
         self.studio = Studio.objects.create(
             name="Gentlemen Barber",
@@ -42,7 +40,7 @@ class StudioInvitationAcceptRejectViewTests(TestCase):
         self.reject_url = reverse(
             "studios:invitation-reject",
             kwargs={"pk": self.invitation.pk},
-       )
+        )
 
         self.client.force_login(self.user)
 
@@ -110,9 +108,7 @@ class StudioInvitationAcceptRejectViewTests(TestCase):
         )
 
     def test_expired_invitation_cannot_be_accepted(self):
-        self.invitation.expires_at = (
-            timezone.now() - timedelta(days=1)
-        )
+        self.invitation.expires_at = timezone.now() - timedelta(days=1)
         self.invitation.save(update_fields=["expires_at"])
 
         response = self.client.post(self.accept_url)
@@ -234,9 +230,7 @@ class StudioInvitationAcceptRejectViewTests(TestCase):
         )
 
     def test_expired_invitation_is_marked_expired_on_rejection(self):
-        self.invitation.expires_at = (
-            timezone.now() - timedelta(days=1)
-        )
+        self.invitation.expires_at = timezone.now() - timedelta(days=1)
         self.invitation.save(update_fields=["expires_at"])
 
         response = self.client.post(self.reject_url)

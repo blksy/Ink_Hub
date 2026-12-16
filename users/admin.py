@@ -3,6 +3,7 @@ from django.contrib.auth.admin import UserAdmin
 
 from .models import User
 
+
 @admin.register(User)
 class CustomUserAdmin(UserAdmin):
     model = User
@@ -22,7 +23,7 @@ class CustomUserAdmin(UserAdmin):
         (None, {"fields": ("email", "password")}),
         (
             "Personal info",
-            {"fields": ("first_name", "last_name","role")},
+            {"fields": ("first_name", "last_name", "role")},
         ),
         (
             "Permissions",

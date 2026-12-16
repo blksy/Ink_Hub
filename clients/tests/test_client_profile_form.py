@@ -1,15 +1,16 @@
-from io import BytesIO
 import random
 import tempfile
+from io import BytesIO
 from unittest.mock import patch
 
-from PIL import Image
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
+from PIL import Image
 
 from clients.forms import ClientProfileForm
 from clients.models import ClientProfile
 from users.models import User
+
 
 def create_test_image(name="test.png", size=(100, 100)):
     buffer = BytesIO()
@@ -29,9 +30,7 @@ class ClientProfileFormTests(TestCase):
     def setUpClass(cls):
         cls._temp_media = tempfile.TemporaryDirectory()
 
-        cls._media_override = override_settings(
-            MEDIA_ROOT=cls._temp_media.name
-        )
+        cls._media_override = override_settings(MEDIA_ROOT=cls._temp_media.name)
 
         cls._media_override.enable()
 
@@ -50,7 +49,6 @@ class ClientProfileFormTests(TestCase):
             cls._media_override.disable()
             cls._temp_media.cleanup()
 
-     
     def setUp(self):
         self.user = User.objects.create_user(
             email="jan@example.com",
@@ -82,13 +80,10 @@ class ClientProfileFormTests(TestCase):
         form_data = {
             "first_name": "Adam",
             "last_name": "Nowak",
-            "phone_number": "987654321"
+            "phone_number": "987654321",
         }
 
-        form = ClientProfileForm(
-            data=form_data,
-            instance=self.client_profile
-        )
+        form = ClientProfileForm(data=form_data, instance=self.client_profile)
 
         self.assertTrue(form.is_valid(), form.errors)
 
@@ -105,13 +100,10 @@ class ClientProfileFormTests(TestCase):
         form_data = {
             "first_name": "Adam",
             "last_name": "Nowak",
-            "phone_number": "987654321"
+            "phone_number": "987654321",
         }
 
-        form = ClientProfileForm(
-            data=form_data,
-            instance=self.client_profile
-        )
+        form = ClientProfileForm(data=form_data, instance=self.client_profile)
 
         self.assertTrue(form.is_valid(), form.errors)
 
@@ -130,14 +122,11 @@ class ClientProfileFormTests(TestCase):
         form_data = {
             "first_name": "Adam",
             "last_name": "Nowak",
-            "phone_number": "987654321"
+            "phone_number": "987654321",
         }
 
-        form = ClientProfileForm(
-            data=form_data,
-            instance=self.client_profile
-        )
-        
+        form = ClientProfileForm(data=form_data, instance=self.client_profile)
+
         self.assertTrue(form.is_valid(), form.errors)
 
         with patch.object(
@@ -157,13 +146,10 @@ class ClientProfileFormTests(TestCase):
         form_data = {
             "first_name": "",
             "last_name": "Nowak",
-            "phone_number": "987654321"
+            "phone_number": "987654321",
         }
-        
-        form = ClientProfileForm(
-            data=form_data,
-            instance=self.client_profile
-        )
+
+        form = ClientProfileForm(data=form_data, instance=self.client_profile)
 
         self.assertFalse(form.is_valid())
         self.assertIn("first_name", form.errors)
@@ -233,7 +219,7 @@ class ClientProfileFormTests(TestCase):
                 "first_name": "Adam",
                 "last_name": "Kowalski",
                 "phone_number": "123456789",
-           },
+            },
             files={"profile_image": uploaded_image},
             instance=self.client_profile,
         )
@@ -264,9 +250,7 @@ class ClientProfileFormTests(TestCase):
 
         self.assertTrue(profile.profile_image.name)
         self.assertTrue(
-            profile.profile_image.name.startswith(
-                "clients/profile_images/"
-            )
+            profile.profile_image.name.startswith("clients/profile_images/")
         )
 
     def test_can_clear_profile_image(self):
@@ -341,7 +325,7 @@ class ClientProfileFormTests(TestCase):
 
         self.assertTrue(form.is_valid(), form.errors)
 
-        form.save() 
+        form.save()
         self.client_profile.refresh_from_db()
 
         self.assertNotEqual(
@@ -349,9 +333,7 @@ class ClientProfileFormTests(TestCase):
             old_image_name,
         )
 
-        self.assertTrue(
-            self.client_profile.profile_image.name.endswith("new.png")
-        )
+        self.assertTrue(self.client_profile.profile_image.name.endswith("new.png"))
 
     def test_invalid_image_does_not_update_profile_data(self):
         buffer = BytesIO()

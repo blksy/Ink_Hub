@@ -111,7 +111,7 @@ class StudioCreateViewTests(TestCase):
         )
 
         self.assertEqual(
-           membership.status,
+            membership.status,
             StudioMembership.Status.ACTIVE,
         )
 
@@ -139,4 +139,3 @@ class StudioCreateViewTests(TestCase):
                 kwargs={"pk": studio.pk},
             ),
         )
-

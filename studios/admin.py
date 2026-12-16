@@ -1,10 +1,10 @@
 from django.contrib import admin
 
 from .models import (
-    Studio,
-    StudioMembership,
-    StudioInvitation,
     EmployeeService,
+    Studio,
+    StudioInvitation,
+    StudioMembership,
 )
 
 

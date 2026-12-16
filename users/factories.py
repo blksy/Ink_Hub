@@ -1,7 +1,8 @@
-from artists.models import ProfessionalProfile
 from django.db import transaction
 
+from artists.models import ProfessionalProfile
 from clients.models import ClientProfile
+
 from .models import User
 
 

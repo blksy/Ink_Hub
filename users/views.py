@@ -1,9 +1,9 @@
-from django.shortcuts import render
-from django.urls import reverse_lazy
-from django.views.generic import FormView, TemplateView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib.auth.views import LoginView, LogoutView
 from django.shortcuts import redirect
+from django.urls import reverse_lazy
+from django.views.generic import FormView, TemplateView
+
 from .factories import UserFactory
 from .forms import UserRegistrationForm
 
@@ -27,7 +27,7 @@ class RegisterView(FormView):
         )
 
         return super().form_valid(form)
-   
+
 
 class UserLoginView(LoginView):
     template_name = "users/login.html"
@@ -35,6 +35,7 @@ class UserLoginView(LoginView):
 
 class UserLogoutView(LogoutView):
     pass
+
 
 class AccountDashboardView(LoginRequiredMixin, TemplateView):
     template_name = "users/dashboard.html"

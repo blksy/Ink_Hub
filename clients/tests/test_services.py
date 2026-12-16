@@ -6,7 +6,6 @@ from users.models import User
 
 
 class ClientProfileServiceTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             email="professional@example.com",

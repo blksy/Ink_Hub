@@ -1,9 +1,9 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from users.models import User
 from artists.models import ProfessionalProfile
 from studios.models import Studio, StudioMembership
+from users.models import User
 
 
 class StudioMembershipUpdateViewTests(TestCase):
@@ -12,7 +12,7 @@ class StudioMembershipUpdateViewTests(TestCase):
             name="Gentlemen Barber",
             location="Poznań",
         )
-        
+
         self.owner_user = User.objects.create_user(
             email="owner@example.com",
             password="TestPassword123!",
@@ -71,7 +71,6 @@ class StudioMembershipUpdateViewTests(TestCase):
             self.employee_membership.role,
             StudioMembership.Role.MANAGER,
         )
-        
 
     def test_manager_cannot_update_employee_role(self):
         self.owner_membership.role = StudioMembership.Role.MANAGER
@@ -111,7 +110,7 @@ class StudioMembershipUpdateViewTests(TestCase):
     def test_owner_cannot_update_own_role(self):
         url = reverse(
             "studios:studio-membership-update",
-        kwargs={
+            kwargs={
                 "studio_pk": self.studio.pk,
                 "pk": self.owner_membership.pk,
             },

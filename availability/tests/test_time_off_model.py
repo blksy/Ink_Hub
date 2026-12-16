@@ -1,18 +1,16 @@
-
 from datetime import datetime, timedelta
 
-from django.test import TestCase
 from django.core.exceptions import ValidationError
+from django.test import TestCase
 from django.utils import timezone
 
-from availability.models import TimeOff
-from users.models import User
 from artists.models import ProfessionalProfile
+from availability.models import TimeOff
 from studios.models import Studio, StudioMembership
+from users.models import User
 
 
 class TimeOffModelTests(TestCase):
-
     @classmethod
     def setUpTestData(cls):
         cls.user = User.objects.create_user(
@@ -37,9 +35,7 @@ class TimeOffModelTests(TestCase):
         )
 
     def test_can_create_time_off(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
         end = start + timedelta(hours=2)
 
         time_off = TimeOff(
@@ -61,9 +57,7 @@ class TimeOffModelTests(TestCase):
         self.assertIsNotNone(time_off.created_at)
 
     def test_end_at_must_be_after_start_at(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 12, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 12, 0))
         end = start - timedelta(hours=2)
 
         time_off = TimeOff(
@@ -79,9 +73,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 0)
 
     def test_equal_start_and_end_are_rejected(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
 
         time_off = TimeOff(
             membership=self.membership,
@@ -96,9 +88,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 0)
 
     def test_overlapping_time_off_is_rejected(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
 
         first = TimeOff(
             membership=self.membership,
@@ -122,9 +112,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 1)
 
     def test_adjacent_time_off_is_allowed(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
 
         first = TimeOff(
             membership=self.membership,
@@ -147,9 +135,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 2)
 
     def test_editing_existing_time_off_does_not_conflict_with_itself(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
 
         time_off = TimeOff(
             membership=self.membership,
@@ -187,9 +173,7 @@ class TimeOffModelTests(TestCase):
             status=StudioMembership.Status.ACTIVE,
         )
 
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
         end = start + timedelta(hours=2)
 
         first = TimeOff(
@@ -217,9 +201,7 @@ class TimeOffModelTests(TestCase):
         )
 
     def test_multi_day_time_off_is_allowed(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 0, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 0, 0))
         end = start + timedelta(days=7)
 
         time_off = TimeOff(
@@ -240,9 +222,7 @@ class TimeOffModelTests(TestCase):
         )
 
     def test_time_off_inside_existing_period_is_rejected(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
 
         first = TimeOff(
             membership=self.membership,
@@ -266,9 +246,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 1)
 
     def test_reason_is_optional(self):
-        start = timezone.make_aware(
-            datetime(2026, 11, 24, 10, 0)
-        )
+        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
 
         time_off = TimeOff(
             membership=self.membership,

@@ -1,10 +1,8 @@
-
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 
 from artists.forms import ProfessionalProfileForm
 from artists.models import Category, ProfessionalProfile, TattooStyle
-
 
 User = get_user_model()
 

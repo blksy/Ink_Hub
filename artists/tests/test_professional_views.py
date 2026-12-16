@@ -1,9 +1,10 @@
+from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
-from decimal import Decimal
-from artists.models import ProfessionalProfile, PortfolioItem, Category, TattooStyle
 
+from artists.models import Category, PortfolioItem, ProfessionalProfile, TattooStyle
 
 User = get_user_model()
 
@@ -22,16 +23,12 @@ class ProfessionalViewTests(TestCase):
         )
 
     def test_professional_list_view_returns_200(self):
-        response = self.client.get(
-            reverse("professionals:professional-list")
-        )
+        response = self.client.get(reverse("professionals:professional-list"))
 
         self.assertEqual(response.status_code, 200)
 
     def test_professional_list_view_uses_correct_template(self):
-        response = self.client.get(
-            reverse("professionals:professional-list")
-        )
+        response = self.client.get(reverse("professionals:professional-list"))
 
         self.assertTemplateUsed(
             response,
@@ -39,9 +36,7 @@ class ProfessionalViewTests(TestCase):
         )
 
     def test_professional_list_contains_professional(self):
-        response = self.client.get(
-            reverse("professionals:professional-list")
-        )
+        response = self.client.get(reverse("professionals:professional-list"))
 
         self.assertEqual(response.status_code, 200)
 
@@ -64,7 +59,7 @@ class ProfessionalViewTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 200)
-    
+
     def test_professional_detail_displays_portfolio_item(self):
         portfolio_item = PortfolioItem.objects.create(
             professional_profile=self.profile,
@@ -188,7 +183,9 @@ class ProfessionalViewTests(TestCase):
         self.assertContains(response, "Tatuaż")
         self.assertContains(response, "Piercing")
 
-    def test_professional_detail_without_tattoo_styles_does_not_display_styles_section(self):
+    def test_professional_detail_without_tattoo_styles_does_not_display_styles_section(
+        self,
+    ):
         response = self.client.get(
             reverse(
                 "professionals:professional-detail",
@@ -256,7 +253,7 @@ class ProfessionalViewTests(TestCase):
 
     def test_other_user_does_not_see_edit_profile_link(self):
         other_user = User.objects.create_user(
-           email="other@example.com",
+            email="other@example.com",
             password="testpass123",
             role=User.Role.PROFESSIONAL,
         )
@@ -277,10 +274,10 @@ class ProfessionalViewTests(TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Edytuj profil")
 
-    def test_professional_list_without_tattoo_styles_does_not_display_styles_section(self):
-        response = self.client.get(
-            reverse("professionals:professional-list")
-        )
+    def test_professional_list_without_tattoo_styles_does_not_display_styles_section(
+        self,
+    ):
+        response = self.client.get(reverse("professionals:professional-list"))
 
         self.assertEqual(response.status_code, 200)
         self.assertNotContains(response, "Style tatuażu")
@@ -300,9 +297,7 @@ class ProfessionalViewTests(TestCase):
 
         self.profile.styles.add(style)
 
-        response = self.client.get(
-            reverse("professionals:professional-list")
-        )
+        response = self.client.get(reverse("professionals:professional-list"))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Style tatuażu")

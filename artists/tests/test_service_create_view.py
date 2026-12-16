@@ -5,7 +5,6 @@ from django.urls import reverse
 from artists.models import Category, ProfessionalProfile, Service
 from studios.models import Studio, StudioMembership
 
-
 User = get_user_model()
 
 

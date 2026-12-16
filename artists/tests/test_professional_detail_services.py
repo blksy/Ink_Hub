@@ -9,7 +9,6 @@ from studios.models import (
     StudioMembership,
 )
 
-
 User = get_user_model()
 
 

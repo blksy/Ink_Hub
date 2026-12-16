@@ -1,6 +1,6 @@
-from PIL import Image, UnidentifiedImageError
 from django.core.exceptions import ValidationError
 from django.utils.deconstruct import deconstructible
+from PIL import Image, UnidentifiedImageError
 
 
 def validate_image_format(image):
@@ -14,17 +14,14 @@ def validate_image_format(image):
             img.verify()
 
         if image_format not in allowed_formats:
-            raise ValidationError(
-                "Dozwolone formaty zdjęć: JPEG, PNG, WebP."
-            )
+            raise ValidationError("Dozwolone formaty zdjęć: JPEG, PNG, WebP.")
 
     except (UnidentifiedImageError, OSError, ValueError):
-        raise ValidationError(
-            "Przesłany plik nie jest prawidłowym obrazem."
-        )
+        raise ValidationError("Przesłany plik nie jest prawidłowym obrazem.")
 
     finally:
         image.seek(0)
+
 
 @deconstructible
 class MaxFileSizeValidator:
@@ -35,15 +32,10 @@ class MaxFileSizeValidator:
         max_bytes = self.max_mb * 1024 * 1024
 
         if image.size > max_bytes:
-            raise ValidationError(
-                f"Plik nie może przekraczać {self.max_mb} MB."
-            )
+            raise ValidationError(f"Plik nie może przekraczać {self.max_mb} MB.")
 
     def __eq__(self, other):
-        return (
-            isinstance(other, MaxFileSizeValidator)
-            and self.max_mb == other.max_mb
-        )
+        return isinstance(other, MaxFileSizeValidator) and self.max_mb == other.max_mb
 
 
 @deconstructible
@@ -66,9 +58,7 @@ class MaxImageDimensionsValidator:
                 )
 
         except (UnidentifiedImageError, OSError, ValueError):
-            raise ValidationError(
-                "Nie można odczytać wymiarów obrazu."
-            )
+            raise ValidationError("Nie można odczytać wymiarów obrazu.")
 
         finally:
             image.seek(0)

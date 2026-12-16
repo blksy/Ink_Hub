@@ -1,11 +1,12 @@
 from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.db.models.deletion import ProtectedError
 from django.test import TestCase
-from studios.models import Studio
-from artists.models import Category, ProfessionalProfile, Service
 
+from artists.models import Category, ProfessionalProfile, Service
+from studios.models import Studio
 
 User = get_user_model()
 
@@ -183,7 +184,7 @@ class ServiceModelTests(TestCase):
     def test_service_duration_can_be_empty(self):
         service = Service(
             studio=self.studio,
-            category=self.category, 
+            category=self.category,
             name="Test service",
             price=Decimal("100.00"),
             duration_minutes=None,

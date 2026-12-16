@@ -1,22 +1,22 @@
 from decimal import Decimal
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from studios.models import Studio
+
 from artists.models import (
-    PortfolioItem,
-    ProfessionalProfile, 
-    TattooStyle,
     Category,
+    PortfolioItem,
+    ProfessionalProfile,
     Service,
+    TattooStyle,
 )
 from common.tests.utils import create_test_image
-
+from studios.models import Studio
 
 User = get_user_model()
 
 
 class PortfolioItemModelTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             email="portfolioartist@example.com",
@@ -55,7 +55,7 @@ class PortfolioItemModelTests(TestCase):
             title="Blackwork sleeve",
             description="Full sleeve tattoo.",
             image="professionals/portfolio/test.jpg",
-    )
+        )
 
         self.assertEqual(item.professional_profile, self.profile)
         self.assertEqual(item.title, "Blackwork sleeve")
@@ -66,13 +66,13 @@ class PortfolioItemModelTests(TestCase):
             professional_profile=self.profile,
             title="First tattoo",
             image="professionals/portfolio/first.jpg",
-    )
+        )
 
         second_item = PortfolioItem.objects.create(
             professional_profile=self.profile,
             title="Second tattoo",
             image="professionals/portfolio/second.jpg",
-    )
+        )
 
         self.assertEqual(self.profile.portfolio.count(), 2)
         self.assertIn(first_item, self.profile.portfolio.all())
@@ -83,17 +83,17 @@ class PortfolioItemModelTests(TestCase):
             professional_profile=self.profile,
             title="Mixed style tattoo",
             image="professionals/portfolio/test.jpg",
-    )
+        )
 
         blackwork = TattooStyle.objects.create(
             name="Blackwork",
             slug="blackwork",
-    )
+        )
 
         dotwork = TattooStyle.objects.create(
             name="Dotwork",
             slug="dotwork",
-    )
+        )
 
         item.styles.add(blackwork, dotwork)
 
@@ -106,7 +106,7 @@ class PortfolioItemModelTests(TestCase):
             professional_profile=self.profile,
             title="Tattoo",
             image="professionals/portfolio/test.jpg",
-    )
+        )
 
         self.assertEqual(PortfolioItem.objects.count(), 1)
         self.profile.delete()
@@ -117,7 +117,7 @@ class PortfolioItemModelTests(TestCase):
             professional_profile=self.profile,
             title="Blackwork sleeve",
             image="professionals/portfolio/test.jpg",
-    )
+        )
 
         self.assertEqual(str(item), "Blackwork sleeve")
 
@@ -128,7 +128,7 @@ class PortfolioItemModelTests(TestCase):
             image="test.jpg",
             final_price=Decimal("2400.00"),
             sessions_count=3,
-    )
+        )
 
         self.assertEqual(portfolio_item.final_price, Decimal("2400.00"))
         self.assertEqual(portfolio_item.sessions_count, 3)
@@ -138,7 +138,7 @@ class PortfolioItemModelTests(TestCase):
             professional_profile=self.profile,
             title="Small tattoo",
             image="test.jpg",
-    )
+        )
 
         self.assertIsNone(portfolio_item.final_price)
         self.assertIsNone(portfolio_item.sessions_count)
@@ -150,11 +150,10 @@ class PortfolioItemModelTests(TestCase):
             image=create_test_image(),
         )
 
-        portfolio_item.full_clean()    
+        portfolio_item.full_clean()
 
         self.assertEqual(portfolio_item.service, self.service)
 
-  
     def test_portfolio_item_can_exist_without_service(self):
         portfolio_item = PortfolioItem(
             professional_profile=self.profile,
@@ -163,7 +162,7 @@ class PortfolioItemModelTests(TestCase):
 
         portfolio_item.full_clean()
 
-        self.assertIsNone(portfolio_item.service)       
+        self.assertIsNone(portfolio_item.service)
 
     def test_portfolio_item_can_exist_without_tattoo_styles(self):
         portfolio_item = PortfolioItem(

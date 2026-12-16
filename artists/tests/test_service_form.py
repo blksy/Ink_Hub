@@ -5,7 +5,6 @@ from artists.forms import ServiceForm
 from artists.models import Category
 from studios.models import Studio
 
-
 User = get_user_model()
 
 
@@ -55,7 +54,7 @@ class ServiceFormTests(TestCase):
                 "duration_minutes",
                 "is_active",
             },
-    )
+        )
 
     def test_form_only_displays_studio_categories(self):
         form = ServiceForm(studio=self.studio)
@@ -77,7 +76,7 @@ class ServiceFormTests(TestCase):
                 "is_active": True,
             },
             studio=self.studio,
-    )
+        )
 
         self.assertTrue(form.is_valid(), form.errors)
 
@@ -95,7 +94,7 @@ class ServiceFormTests(TestCase):
                 "is_active": True,
             },
             studio=self.studio,
-    )
+        )
 
         self.assertFalse(form.is_valid())
         self.assertIn("category", form.errors)
@@ -103,6 +102,4 @@ class ServiceFormTests(TestCase):
     def test_form_has_no_categories_without_studio(self):
         form = ServiceForm()
 
-        self.assertFalse(
-            form.fields["category"].queryset.exists()
-    )
+        self.assertFalse(form.fields["category"].queryset.exists())

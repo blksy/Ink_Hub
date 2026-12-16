@@ -15,7 +15,6 @@ class StudioModelTests(TestCase):
 
         self.assertEqual(str(studio), "Gentlemen Barber Poznań")
 
-
     def test_professional_can_be_studio_owner(self):
         user = User.objects.create_user(
             email="owner@example.com",
@@ -26,7 +25,7 @@ class StudioModelTests(TestCase):
         professional = ProfessionalProfile.objects.create(
             user=user,
         )
-    
+
         studio = Studio.objects.create(
             name="Gentlemen Barber",
             location="Poznań",
@@ -42,9 +41,9 @@ class StudioModelTests(TestCase):
         self.assertEqual(membership.professional, professional)
         self.assertEqual(membership.role, StudioMembership.Role.OWNER)
         self.assertEqual(
-                membership.status,
+            membership.status,
             StudioMembership.Status.ACTIVE,
-       )
+        )
 
     def test_studio_members_contains_professional(self):
         user = User.objects.create_user(
@@ -72,7 +71,7 @@ class StudioModelTests(TestCase):
 
     def test_membership_defaults_to_employee_and_active(self):
         user = User.objects.create_user(
-           email="employee@example.com",
+            email="employee@example.com",
             password="testpass123",
             role=User.Role.PROFESSIONAL,
         )
@@ -94,7 +93,7 @@ class StudioModelTests(TestCase):
         self.assertEqual(
             membership.role,
             StudioMembership.Role.EMPLOYEE,
-            )
+        )
         self.assertEqual(
             membership.status,
             StudioMembership.Status.ACTIVE,
@@ -110,7 +109,7 @@ class StudioModelTests(TestCase):
         professional = ProfessionalProfile.objects.create(
             user=user,
         )
-    
+
         studio = Studio.objects.create(
             name="Gentlemen Barber",
             location="Poznań",
@@ -127,7 +126,7 @@ class StudioModelTests(TestCase):
                 studio=studio,
                 professional=professional,
                 role=StudioMembership.Role.MANAGER,
-        )
+            )
 
     def test_studio_can_have_categories(self):
         category = Category.objects.create(
@@ -156,4 +155,7 @@ class StudioModelTests(TestCase):
 
         studio_from_db = Studio.objects.get(pk=studio.pk)
 
-        self.assertEqual( studio_from_db.phone_number, "+48123456789",)
+        self.assertEqual(
+            studio_from_db.phone_number,
+            "+48123456789",
+        )

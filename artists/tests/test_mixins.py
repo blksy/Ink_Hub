@@ -1,11 +1,11 @@
 from django.contrib.auth import get_user_model
+from django.contrib.auth.models import AnonymousUser
+from django.core.exceptions import PermissionDenied
 from django.http import HttpResponse
 from django.test import RequestFactory, TestCase
 from django.views import View
-from django.core.exceptions import PermissionDenied
-from artists.mixins import ProfessionalRequiredMixin
-from django.contrib.auth.models import AnonymousUser
 
+from artists.mixins import ProfessionalRequiredMixin
 
 User = get_user_model()
 
@@ -35,7 +35,7 @@ class ProfessionalRequiredMixinTests(TestCase):
     def test_professional_can_access_view(self):
         request = self.factory.get("/")
         request.user = self.professional
-    
+
         response = self.view(request)
 
         self.assertEqual(response.status_code, 200)

@@ -1,9 +1,8 @@
+from django.contrib.auth import get_user_model
 from django.db import IntegrityError
 from django.test import TestCase
-from django.contrib.auth import get_user_model
 
 from clients.models import ClientProfile
-
 
 User = get_user_model()
 
@@ -11,9 +10,7 @@ User = get_user_model()
 class ClientModelTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
-            email="client@example.com",
-            password="testpass123",
-            role=User.Role.CLIENT
+            email="client@example.com", password="testpass123", role=User.Role.CLIENT
         )
 
     def test_create_client_profile(self):
@@ -42,14 +39,14 @@ class ClientModelTests(TestCase):
         professional = User.objects.create_user(
             email="professional@example.com",
             password="testpass123",
-            role=User.Role.PROFESSIONAL
+            role=User.Role.PROFESSIONAL,
         )
 
-        profile = ClientProfile.objects.create(user = professional)
+        profile = ClientProfile.objects.create(user=professional)
         professional.refresh_from_db()
-        
+
         self.assertEqual(professional.role, User.Role.PROFESSIONAL)
-        
+
         self.assertEqual(profile.user, professional)
 
     def test_client_profile_cascade_delete(self):
@@ -61,7 +58,7 @@ class ClientModelTests(TestCase):
         self.assertFalse(ClientProfile.objects.filter(pk=profile_id).exists())
 
     def test_client_profile_unique_user(self):
-        ClientProfile.objects.create(user = self.user)
+        ClientProfile.objects.create(user=self.user)
 
         with self.assertRaises(IntegrityError):
-            ClientProfile.objects.create(user = self.user)
+            ClientProfile.objects.create(user=self.user)

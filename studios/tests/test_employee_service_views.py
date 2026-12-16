@@ -1,4 +1,3 @@
-
 from decimal import Decimal
 
 from django.test import TestCase
@@ -10,7 +9,6 @@ from users.models import User
 
 
 class EmployeeServiceViewTests(TestCase):
-
     @classmethod
     def setUpTestData(cls):
         cls.owner = User.objects.create_user(
@@ -59,11 +57,11 @@ class EmployeeServiceViewTests(TestCase):
             password="testpass123",
             role=User.Role.PROFESSIONAL,
         )
-        
+
         cls.manager_profile = ProfessionalProfile.objects.create(
             user=cls.manager,
         )
-        
+
         cls.manager_membership = StudioMembership.objects.create(
             studio=cls.studio,
             professional=cls.manager_profile,
@@ -79,7 +77,7 @@ class EmployeeServiceViewTests(TestCase):
             professional=cls.owner_profile,
             role=StudioMembership.Role.OWNER,
         )
-        
+
         cls.employee_membership = StudioMembership.objects.create(
             studio=cls.studio,
             professional=cls.employee_profile,
@@ -285,9 +283,7 @@ class EmployeeServiceViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-        self.assertTrue(
-            response.context["form"].errors
-        )
+        self.assertTrue(response.context["form"].errors)
 
         self.assertEqual(
             EmployeeService.objects.filter(
@@ -327,7 +323,6 @@ class EmployeeServiceViewTests(TestCase):
             self.service,
         )
 
-    
     def test_manager_can_edit_employee_service(self):
         self.client.force_login(self.manager)
 
@@ -337,14 +332,14 @@ class EmployeeServiceViewTests(TestCase):
                 "price": "180.00",
                 "duration_minutes": 90,
                 "is_active": "on",
-           },
+            },
         )
 
         self.assertRedirects(
             response,
             self.detail_url(),
         )
-    
+
         self.employee_service.refresh_from_db()
 
         self.assertEqual(
@@ -357,7 +352,6 @@ class EmployeeServiceViewTests(TestCase):
             90,
         )
 
-    
     def test_employee_can_create_own_service(self):
         new_service = Service.objects.create(
             studio=self.studio,
@@ -411,7 +405,7 @@ class EmployeeServiceViewTests(TestCase):
             ).count(),
             0,
         )
-    
+
     def test_manager_role_in_other_studio_does_not_grant_permissions(self):
         owner_service = EmployeeService.objects.create(
             membership=self.owner_membership,

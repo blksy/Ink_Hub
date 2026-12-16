@@ -1,7 +1,9 @@
 from django import forms
 from django.contrib.auth import get_user_model
-from .models import Category, ProfessionalProfile, PortfolioItem, Service
+
 from studios.models import Studio, StudioMembership
+
+from .models import Category, PortfolioItem, ProfessionalProfile, Service
 
 User = get_user_model()
 
@@ -104,7 +106,7 @@ class PortfolioItemForm(forms.ModelForm):
         self.professional = professional
 
         self.fields["studio"].required = False
-        
+
         self.fields["studio"].empty_label = "Bez przypisanego studia"
 
         self.fields["service"].empty_label = "Brak powiązanej usługi"
@@ -174,6 +176,4 @@ class ServiceForm(forms.ModelForm):
             self.instance.studio = studio
             self.fields["category"].queryset = studio.categories.all()
         else:
-            self.fields["category"].queryset = (
-                self.fields["category"].queryset.none()
-            )
+            self.fields["category"].queryset = self.fields["category"].queryset.none()

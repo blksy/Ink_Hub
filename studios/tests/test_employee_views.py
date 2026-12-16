@@ -7,13 +7,12 @@ from users.models import User
 
 
 class StudioEmployeeListViewTests(TestCase):
-
     def setUp(self):
         self.studio = Studio.objects.create(
             name="Gentlemen Barber",
             location="Poznań",
         )
-        
+
         self.owner_user = User.objects.create_user(
             email="owner@example.com",
             password="TestPassword123!",
@@ -28,14 +27,14 @@ class StudioEmployeeListViewTests(TestCase):
             studio=self.studio,
             professional=self.owner_profile,
             role=StudioMembership.Role.OWNER,
-            status = StudioMembership.Status.ACTIVE,
+            status=StudioMembership.Status.ACTIVE,
         )
 
         self.client.force_login(self.owner_user)
 
         self.url = reverse(
-           "studios:studio-employee-list",
-            kwargs={"studio_pk": self.studio.pk}, 
+            "studios:studio-employee-list",
+            kwargs={"studio_pk": self.studio.pk},
         )
 
     def test_owner_can_view_employee_list(self):

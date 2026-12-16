@@ -1,28 +1,26 @@
 from django.db import transaction
-from django.shortcuts import redirect
 from django.db.models import Prefetch
-
-from django.views.generic import ( 
-    ListView, 
-    DetailView, 
-    UpdateView, 
-    DeleteView, 
+from django.shortcuts import redirect
+from django.urls import reverse
+from django.views.generic import (
     CreateView,
-)  
-
-from .forms import ( 
-    ProfessionalProfileForm, 
-    UserPersonalDataForm,
-    PortfolioItemForm, 
-    ServiceForm,
+    DeleteView,
+    DetailView,
+    ListView,
+    UpdateView,
 )
 
 from studios.mixins import StudioManagementRequiredMixin
-from django.urls import reverse, reverse_lazy
-from .mixins import ProfessionalRequiredMixin
-from .models import ProfessionalProfile, PortfolioItem, Service
 from studios.models import EmployeeService, StudioMembership
 
+from .forms import (
+    PortfolioItemForm,
+    ProfessionalProfileForm,
+    ServiceForm,
+    UserPersonalDataForm,
+)
+from .mixins import ProfessionalRequiredMixin
+from .models import PortfolioItem, ProfessionalProfile, Service
 
 
 class ProfessionalListView(ListView):
@@ -31,22 +29,15 @@ class ProfessionalListView(ListView):
     context_object_name = "professionals"
 
     def get_queryset(self):
-        active_memberships = (
-            StudioMembership.objects.filter(
-                status=StudioMembership.Status.ACTIVE,
-            )
-            .select_related("studio")
-        )
+        active_memberships = StudioMembership.objects.filter(
+            status=StudioMembership.Status.ACTIVE,
+        ).select_related("studio")
 
-        return (
-            ProfessionalProfile.objects
-            .select_related("user")
-            .prefetch_related(
-                Prefetch(
-                    "studio_memberships",
-                    queryset=active_memberships,
-                    to_attr="active_memberships",
-                )
+        return ProfessionalProfile.objects.select_related("user").prefetch_related(
+            Prefetch(
+                "studio_memberships",
+                queryset=active_memberships,
+                to_attr="active_memberships",
             )
         )
 
@@ -71,16 +62,13 @@ class ProfessionalDetailView(DetailView):
             .prefetch_related("studio__categories")
         )
 
-        employee_services = (
-            EmployeeService.objects.filter(
-                membership__professional=self.object,
-                membership__status=StudioMembership.Status.ACTIVE,
-            )
-            .select_related(
-                "service",
-                "service__category",
-                "membership__studio",
-            )
+        employee_services = EmployeeService.objects.filter(
+            membership__professional=self.object,
+            membership__status=StudioMembership.Status.ACTIVE,
+        ).select_related(
+            "service",
+            "service__category",
+            "membership__studio",
         )
 
         is_owner = (
@@ -163,9 +151,7 @@ class PortfolioItemCreateView(ProfessionalRequiredMixin, CreateView):
         return kwargs
 
     def form_valid(self, form):
-        form.instance.professional_profile = (
-            self.request.user.professional_profile
-        )
+        form.instance.professional_profile = self.request.user.professional_profile
         return super().form_valid(form)
 
     def get_success_url(self):
@@ -213,7 +199,9 @@ class PortfolioItemDeleteView(ProfessionalRequiredMixin, DeleteView):
         )
 
 
-class ServiceCreateView(ProfessionalRequiredMixin, StudioManagementRequiredMixin, CreateView):
+class ServiceCreateView(
+    ProfessionalRequiredMixin, StudioManagementRequiredMixin, CreateView
+):
     model = Service
     form_class = ServiceForm
     template_name = "professionals/service_form.html"
@@ -230,15 +218,15 @@ class ServiceCreateView(ProfessionalRequiredMixin, StudioManagementRequiredMixin
         )
 
 
-class ServiceUpdateView(ProfessionalRequiredMixin, StudioManagementRequiredMixin, UpdateView):
+class ServiceUpdateView(
+    ProfessionalRequiredMixin, StudioManagementRequiredMixin, UpdateView
+):
     model = Service
     form_class = ServiceForm
     template_name = "professionals/service_form.html"
 
     def get_queryset(self):
-        return Service.objects.filter(
-            studio=self.studio
-        )
+        return Service.objects.filter(studio=self.studio)
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
@@ -246,13 +234,15 @@ class ServiceUpdateView(ProfessionalRequiredMixin, StudioManagementRequiredMixin
         return kwargs
 
     def get_success_url(self):
-            return reverse(
-                "studios:studio-detail",
-                kwargs={"pk": self.studio.pk},
-            )
+        return reverse(
+            "studios:studio-detail",
+            kwargs={"pk": self.studio.pk},
+        )
 
 
-class ServiceDeleteView(ProfessionalRequiredMixin, StudioManagementRequiredMixin, DeleteView):
+class ServiceDeleteView(
+    ProfessionalRequiredMixin, StudioManagementRequiredMixin, DeleteView
+):
     model = Service
     template_name = "professionals/service_confirm_delete.html"
 
@@ -262,7 +252,7 @@ class ServiceDeleteView(ProfessionalRequiredMixin, StudioManagementRequiredMixin
         )
 
     def get_success_url(self):
-            return reverse(
-                "studios:studio-detail",
-                kwargs={"pk": self.studio.pk},
-           )
+        return reverse(
+            "studios:studio-detail",
+            kwargs={"pk": self.studio.pk},
+        )

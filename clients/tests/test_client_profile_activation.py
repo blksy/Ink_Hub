@@ -1,8 +1,8 @@
+from django.conf import settings
+from django.contrib.auth.views import redirect_to_login
+from django.shortcuts import resolve_url
 from django.test import TestCase
 from django.urls import reverse
-from django.conf import settings
-from django.shortcuts import resolve_url
-from django.contrib.auth.views import redirect_to_login
 
 from artists.models import ProfessionalProfile
 from clients.models import ClientProfile
@@ -10,7 +10,6 @@ from users.models import User
 
 
 class ClientProfileActivationViewTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             email="professional@example.com",
@@ -20,9 +19,7 @@ class ClientProfileActivationViewTests(TestCase):
             role=User.Role.PROFESSIONAL,
         )
 
-        self.url = reverse(
-            "clients:client-profile-activate"
-        )
+        self.url = reverse("clients:client-profile-activate")
 
     def test_authenticated_user_can_activate_client_profile(self):
         self.client.force_login(self.user)
@@ -34,11 +31,7 @@ class ClientProfileActivationViewTests(TestCase):
             reverse("clients:client-profile"),
         )
 
-        self.assertTrue(
-            ClientProfile.objects.filter(
-                user=self.user
-            ).exists()
-        )
+        self.assertTrue(ClientProfile.objects.filter(user=self.user).exists())
 
     def test_get_method_is_not_allowed(self):
         self.client.force_login(self.user)
@@ -46,11 +39,7 @@ class ClientProfileActivationViewTests(TestCase):
         response = self.client.get(self.url)
         self.assertEqual(response.status_code, 405)
 
-        self.assertFalse(
-              ClientProfile.objects.filter(
-                  user=self.user
-               ).exists()
-        )
+        self.assertFalse(ClientProfile.objects.filter(user=self.user).exists())
 
     def test_anonymous_user_cannot_activate_profile(self):
         response = self.client.post(self.url)
@@ -79,9 +68,7 @@ class ClientProfileActivationViewTests(TestCase):
         self.client.post(self.url)
 
         self.assertEqual(
-            ClientProfile.objects.filter(
-                user=self.user
-            ).count(),
+            ClientProfile.objects.filter(user=self.user).count(),
             1,
         )
 
@@ -98,12 +85,9 @@ class ClientProfileActivationViewTests(TestCase):
         )
 
     def test_activation_preserves_professional_profile(self):
-        professional = ProfessionalProfile.objects.create(
-            user=self.user
-        )
+        professional = ProfessionalProfile.objects.create(user=self.user)
 
         original_profile_id = professional.pk
-
 
         self.client.force_login(self.user)
 
@@ -113,23 +97,12 @@ class ClientProfileActivationViewTests(TestCase):
             response,
             reverse("clients:client-profile"),
         )
- 
-   
-        self.assertTrue(
-            ClientProfile.objects.filter(
-                user=self.user
-            ).exists()
-        )
 
-        self.assertTrue(
-            ProfessionalProfile.objects.filter(
-                user=self.user
-            ).exists()
-        )
+        self.assertTrue(ClientProfile.objects.filter(user=self.user).exists())
 
-        professional_after = ProfessionalProfile.objects.get(
-            user=self.user
-        )
+        self.assertTrue(ProfessionalProfile.objects.filter(user=self.user).exists())
+
+        professional_after = ProfessionalProfile.objects.get(user=self.user)
 
         self.assertEqual(
             professional_after.pk,
@@ -142,5 +115,3 @@ class ClientProfileActivationViewTests(TestCase):
             self.user.role,
             User.Role.PROFESSIONAL,
         )
-
-    

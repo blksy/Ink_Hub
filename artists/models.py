@@ -1,10 +1,15 @@
-from django.conf import settings
-from django.db import models
-from django.core.exceptions import ValidationError
 from decimal import Decimal
-from django.core.validators import MinValueValidator
 
-from common.validators import MaxFileSizeValidator, validate_image_format, MaxImageDimensionsValidator
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
+from django.db import models
+
+from common.validators import (
+    MaxFileSizeValidator,
+    MaxImageDimensionsValidator,
+    validate_image_format,
+)
 
 
 class TattooStyle(models.Model):
@@ -23,15 +28,9 @@ class TattooStyle(models.Model):
 
 
 class Category(models.Model):
-    name = models.CharField(
-        max_length=100, 
-        unique=True
-    )
+    name = models.CharField(max_length=100, unique=True)
 
-    slug = models.SlugField(
-        max_length=120, 
-        unique=True
-    )
+    slug = models.SlugField(max_length=120, unique=True)
 
     class Meta:
         verbose_name_plural = "categories"
@@ -61,7 +60,11 @@ class ProfessionalProfile(models.Model):
         upload_to="professionals/profile_images/",
         blank=True,
         null=True,
-        validators=[MaxFileSizeValidator(5), validate_image_format, MaxImageDimensionsValidator(4096, 4096)],
+        validators=[
+            MaxFileSizeValidator(5),
+            validate_image_format,
+            MaxImageDimensionsValidator(4096, 4096),
+        ],
     )
 
     categories = models.ManyToManyField(
@@ -75,11 +78,11 @@ class ProfessionalProfile(models.Model):
         related_name="professionals",
         blank=True,
     )
-    
+
     def save(self, *args, **kwargs):
         self.full_clean()
         return super().save(*args, **kwargs)
-    
+
     def __str__(self):
         full_name = self.user.get_full_name()
 
@@ -111,7 +114,11 @@ class PortfolioItem(models.Model):
 
     image = models.ImageField(
         upload_to="professionals/portfolio/",
-        validators=[MaxFileSizeValidator(20),validate_image_format, MaxImageDimensionsValidator(8000, 8000)]
+        validators=[
+            MaxFileSizeValidator(20),
+            validate_image_format,
+            MaxImageDimensionsValidator(8000, 8000),
+        ],
     )
 
     description = models.TextField(
@@ -135,7 +142,7 @@ class PortfolioItem(models.Model):
         decimal_places=2,
         blank=True,
         null=True,
-    )    
+    )
 
     sessions_count = models.PositiveIntegerField(
         blank=True,
@@ -144,7 +151,7 @@ class PortfolioItem(models.Model):
             MinValueValidator(1),
         ],
     )
-    
+
     created_at = models.DateTimeField(
         auto_now_add=True,
     )
@@ -166,13 +173,9 @@ class Service(models.Model):
         related_name="services",
     )
 
-    name = models.CharField(
-        max_length=150
-    )
+    name = models.CharField(max_length=150)
 
-    description = models.TextField(
-        blank=True
-    )
+    description = models.TextField(blank=True)
 
     price = models.DecimalField(
         max_digits=10,
@@ -190,33 +193,20 @@ class Service(models.Model):
         ],
     )
 
-    is_active = models.BooleanField(
-        default=True
-    )
+    is_active = models.BooleanField(default=True)
 
-    created_at = models.DateTimeField(
-        auto_now_add=True
-    )
+    created_at = models.DateTimeField(auto_now_add=True)
 
-    updated_at = models.DateTimeField(
-        auto_now=True
-    )
+    updated_at = models.DateTimeField(auto_now=True)
 
     def clean(self):
         if (
             self.studio_id
             and self.category_id
-            and not self.studio.categories.filter(
-                pk=self.category_id
-            ).exists()
+            and not self.studio.categories.filter(pk=self.category_id).exists()
         ):
             raise ValidationError(
-                {
-                    "category": (
-                        "Service category must be assigned "
-                        "to the studio."
-                    )
-                }
+                {"category": ("Service category must be assigned to the studio.")}
             )
 
     def __str__(self):

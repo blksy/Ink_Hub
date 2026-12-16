@@ -574,6 +574,26 @@ class GetAvailableIntervalsForDateTests(TestCase):
     ) -> datetime:
         return timezone.make_aware(datetime(2026, 12, 7, hour, minute))
 
+    def test_returns_working_intervals_when_no_time_off(self):
+        WorkingHours.objects.create(
+            membership=self.membership,
+            weekday=0,
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+            is_active=True,
+        )
+
+        expected = [
+            (self.make_datetime(9), self.make_datetime(17)),
+        ]
+
+        result = get_available_intervals_for_date(
+            membership=self.membership,
+            target_date=self.target_date,
+        )
+
+        self.assertEqual(result, expected)
+
     def test_returns_empty_list_when_no_working_hours(self):
         result = get_available_intervals_for_date(
             membership=self.membership,

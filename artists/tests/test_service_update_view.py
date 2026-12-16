@@ -7,7 +7,6 @@ from django.urls import reverse
 from artists.models import Category, ProfessionalProfile, Service
 from studios.models import Studio, StudioMembership
 
-
 User = get_user_model()
 
 
@@ -67,10 +66,7 @@ class ServiceUpdateViewTests(TestCase):
 
         self.url = reverse(
             "professionals:service-update",
-            kwargs={
-                "studio_pk": self.studio.pk,
-                "pk": self.service.pk
-            },
+            kwargs={"studio_pk": self.studio.pk, "pk": self.service.pk},
         )
 
     def test_owner_can_access_service_update_view(self):

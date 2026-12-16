@@ -1,13 +1,10 @@
-
 from django.contrib import admin
 from django.test import TestCase
 
-from clients.admin import ClientProfileAdmin
 from clients.models import ClientProfile
 
 
 class ClientProfileAdminTests(TestCase):
-
     def test_client_profile_is_registered(self):
         self.assertIn(ClientProfile, admin.site._registry)
 

@@ -23,9 +23,7 @@ class StudioInvitationModelTests(TestCase):
             location="Poznań",
         )
 
-        self.expires_at = (
-            timezone.now() + timedelta(days=7)
-        )
+        self.expires_at = timezone.now() + timedelta(days=7)
 
     def test_invitation_can_be_created(self):
         invitation = StudioInvitation.objects.create(
@@ -152,12 +150,10 @@ class StudioInvitationModelTests(TestCase):
         invitation = StudioInvitation.objects.create(
             studio=self.studio,
             email="employee@example.com",
-           expires_at=timezone.now() + timedelta(days=7),
+            expires_at=timezone.now() + timedelta(days=7),
         )
 
-        self.assertTrue(
-            invitation.is_valid()
-        )
+        self.assertTrue(invitation.is_valid())
 
     def test_past_invitation_is_expired(self):
         invitation = StudioInvitation.objects.create(
@@ -166,9 +162,7 @@ class StudioInvitationModelTests(TestCase):
             expires_at=timezone.now() - timedelta(days=1),
         )
 
-        self.assertTrue(
-            invitation.is_expired()
-        )
+        self.assertTrue(invitation.is_expired())
 
     def test_expired_pending_invitation_is_not_valid(self):
         invitation = StudioInvitation.objects.create(
@@ -177,9 +171,7 @@ class StudioInvitationModelTests(TestCase):
             expires_at=timezone.now() - timedelta(days=1),
         )
 
-        self.assertFalse(
-            invitation.is_valid()
-        )
+        self.assertFalse(invitation.is_valid())
 
     def test_accepted_invitation_is_not_valid(self):
         invitation = StudioInvitation.objects.create(
@@ -189,9 +181,7 @@ class StudioInvitationModelTests(TestCase):
             expires_at=timezone.now() + timedelta(days=7),
         )
 
-        self.assertFalse(
-            invitation.is_valid()
-        )
+        self.assertFalse(invitation.is_valid())
 
     def test_invitation_expires_after_seven_days_by_default(self):
         before_creation = timezone.now()
@@ -209,6 +199,6 @@ class StudioInvitationModelTests(TestCase):
         )
 
         self.assertLessEqual(
-           invitation.expires_at,
+            invitation.expires_at,
             after_creation + timedelta(days=7),
         )

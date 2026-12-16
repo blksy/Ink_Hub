@@ -1,13 +1,12 @@
 from django.test import TestCase
 from django.urls import reverse
 
-from studios.models import Studio, StudioInvitation, StudioMembership
 from artists.models import ProfessionalProfile
+from studios.models import Studio, StudioInvitation, StudioMembership
 from users.models import User
 
 
 class StudioInvitationCreateViewTests(TestCase):
-
     def setUp(self):
         self.studio = Studio.objects.create(
             name="Gentlemen Barber",
@@ -17,18 +16,16 @@ class StudioInvitationCreateViewTests(TestCase):
         self.owner_user = User.objects.create_user(
             email="anna@example.com",
             password="TestPassword123!",
-            role= User.Role.PROFESSIONAL,
+            role=User.Role.PROFESSIONAL,
         )
 
-        self.owner = ProfessionalProfile.objects.create(
-            user=self.owner_user
-        )
+        self.owner = ProfessionalProfile.objects.create(user=self.owner_user)
 
         self.membership = StudioMembership.objects.create(
             studio=self.studio,
             professional=self.owner,
             role=StudioMembership.Role.OWNER,
-            status = StudioMembership.Status.ACTIVE
+            status=StudioMembership.Status.ACTIVE,
         )
 
         self.url = reverse(
@@ -55,7 +52,6 @@ class StudioInvitationCreateViewTests(TestCase):
         response = self.client.get(self.url)
 
         self.assertEqual(response.status_code, 403)
-
 
     def test_manager_can_access_invitation_form(self):
         self.membership.role = StudioMembership.Role.MANAGER
@@ -131,10 +127,13 @@ class StudioInvitationCreateViewTests(TestCase):
         self.membership.role = StudioMembership.Role.EMPLOYEE
         self.membership.save()
 
-        response = self.client.post(self.url, {
-            "email": "employee@example.com",
-            "role": StudioMembership.Role.EMPLOYEE,
-        })
+        response = self.client.post(
+            self.url,
+            {
+                "email": "employee@example.com",
+                "role": StudioMembership.Role.EMPLOYEE,
+            },
+        )
 
         self.assertEqual(response.status_code, 403)
         self.assertFalse(StudioInvitation.objects.exists())
@@ -143,10 +142,13 @@ class StudioInvitationCreateViewTests(TestCase):
         self.membership.role = StudioMembership.Role.MANAGER
         self.membership.save()
 
-        response = self.client.post(self.url, {
-            "email": "employee@example.com",
-            "role": StudioMembership.Role.EMPLOYEE,
-        })
+        response = self.client.post(
+            self.url,
+            {
+                "email": "employee@example.com",
+                "role": StudioMembership.Role.EMPLOYEE,
+            },
+        )
 
         self.assertEqual(response.status_code, 302)
         self.assertTrue(
@@ -157,10 +159,13 @@ class StudioInvitationCreateViewTests(TestCase):
         )
 
     def test_cannot_invite_existing_active_member(self):
-        response = self.client.post(self.url, {
-            "email": self.owner_user.email,
-            "role": StudioMembership.Role.EMPLOYEE,
-        })
+        response = self.client.post(
+            self.url,
+            {
+                "email": self.owner_user.email,
+                "role": StudioMembership.Role.EMPLOYEE,
+            },
+        )
 
         self.assertEqual(response.status_code, 200)
         self.assertFalse(StudioInvitation.objects.exists())

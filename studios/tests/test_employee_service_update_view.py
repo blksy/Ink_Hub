@@ -1,17 +1,15 @@
-
 from decimal import Decimal
 
 from django.test import TestCase
 from django.urls import reverse
 
 from artists.models import Category, Service
-from studios.models import Studio, StudioMembership, EmployeeService
-from users.models import User
+from studios.models import EmployeeService, Studio, StudioMembership
 from users.factories import UserFactory
+from users.models import User
 
 
 class EmployeeServiceUpdateViewTests(TestCase):
-
     def setUp(self):
         self.category = Category.objects.create(
             name="Tatuaż",

@@ -31,7 +31,7 @@ class ClientProfileForm(forms.ModelForm):
             "first_name": "Imię",
             "last_name": "Nazwisko",
             "phone_number": "Numer telefonu",
-            "profile_image": "Zdjęcie profilowe"
+            "profile_image": "Zdjęcie profilowe",
         }
 
     def __init__(self, *args, **kwargs):
@@ -39,10 +39,9 @@ class ClientProfileForm(forms.ModelForm):
 
         if self.instance.pk:
             instance_user = self.instance.user
-   
+
             self.fields["first_name"].initial = self.instance.user.first_name
             self.fields["last_name"].initial = self.instance.user.last_name
-
 
     def save(self, commit=True):
         client_profile = super().save(commit=False)

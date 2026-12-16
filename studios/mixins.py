@@ -1,17 +1,17 @@
-
-from studios.models import StudioMembership, Studio
-from django.shortcuts import get_object_or_404
 from django.core.exceptions import PermissionDenied
+from django.shortcuts import get_object_or_404
+
+from studios.models import Studio, StudioMembership
 
 
 class ActiveStudioMembershipRequiredMixin:
     def check_studio_permission(self):
         return True
-    
+
     def dispatch(self, request, *args, **kwargs):
         if not request.user.is_authenticated:
             raise PermissionDenied
-        
+
         if not hasattr(request.user, "professional_profile"):
             raise PermissionDenied
 
@@ -33,7 +33,7 @@ class ActiveStudioMembershipRequiredMixin:
         if not self.check_studio_permission():
             raise PermissionDenied
 
-        return super().dispatch(request, *args, **kwargs) 
+        return super().dispatch(request, *args, **kwargs)
 
 
 class StudioManagementRequiredMixin(ActiveStudioMembershipRequiredMixin):

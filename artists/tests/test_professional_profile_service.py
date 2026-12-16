@@ -1,4 +1,5 @@
 from django.test import TestCase
+
 from artists.models import ProfessionalProfile
 from artists.services import create_professional_profile
 from clients.models import ClientProfile
@@ -6,7 +7,6 @@ from users.models import User
 
 
 class ProfessionalProfileServiceTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             email="test@example.com",
@@ -29,7 +29,7 @@ class ProfessionalProfileServiceTests(TestCase):
 
         self.assertEqual(profile_1.pk, profile_2.pk)
 
-        self.assertEqual(ProfessionalProfile.objects.filter(user=self.user).count(),1)
+        self.assertEqual(ProfessionalProfile.objects.filter(user=self.user).count(), 1)
 
     def test_service_preserves_client_profile_and_role(self):
         client_profile = ClientProfile.objects.create(user=self.user)
@@ -42,6 +42,6 @@ class ProfessionalProfileServiceTests(TestCase):
 
         self.user.refresh_from_db()
 
-        self.assertEqual(self.user.role, User.Role.CLIENT) 
+        self.assertEqual(self.user.role, User.Role.CLIENT)
 
         self.assertTrue(ClientProfile.objects.filter(pk=client_profile.pk).exists())

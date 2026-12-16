@@ -1,4 +1,3 @@
-
 import tempfile
 
 from django.contrib.auth import get_user_model
@@ -8,7 +7,6 @@ from django.urls import reverse
 
 from artists.models import Category, ProfessionalProfile, TattooStyle
 from common.tests.utils import create_test_image
-
 
 User = get_user_model()
 
@@ -34,9 +32,7 @@ class ProfessionalProfileUpdateViewTests(TestCase):
             role=User.Role.CLIENT,
         )
 
-        self.url = reverse(
-            "professionals:professional-profile-edit"
-        )
+        self.url = reverse("professionals:professional-profile-edit")
 
     def profile_data(self, **overrides):
         data = {
@@ -126,9 +122,9 @@ class ProfessionalProfileUpdateViewTests(TestCase):
 
     def test_professional_can_update_styles(self):
         tattoo_category = Category.objects.create(
-             name="Tatuaż",
-             slug="tatuaz",
-         )
+            name="Tatuaż",
+            slug="tatuaz",
+        )
 
         self.professional.categories.add(tattoo_category)
 
@@ -149,7 +145,7 @@ class ProfessionalProfileUpdateViewTests(TestCase):
                 categories=[tattoo_category.pk],
                 styles=[style1.pk, style2.pk],
             ),
-       )
+        )
 
         self.assertEqual(response.status_code, 302)
 
@@ -186,7 +182,7 @@ class ProfessionalProfileUpdateViewTests(TestCase):
         image = create_test_image(
             name="profile.png",
             color="blue",
-       )
+        )
 
         with tempfile.TemporaryDirectory() as temp_dir:
             with override_settings(MEDIA_ROOT=temp_dir):

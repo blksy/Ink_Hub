@@ -8,8 +8,6 @@ class ProfessionalRequiredMixin(LoginRequiredMixin):
             request.user.is_authenticated
             and request.user.role != request.user.Role.PROFESSIONAL
         ):
-            raise PermissionDenied(
-                "Only professionals can access this page."
-            )
+            raise PermissionDenied("Only professionals can access this page.")
 
         return super().dispatch(request, *args, **kwargs)

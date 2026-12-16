@@ -1,4 +1,3 @@
-
 from django.test import TestCase
 from django.urls import reverse
 
@@ -7,7 +6,6 @@ from users.models import User
 
 
 class ClientProfileDetailViewTests(TestCase):
-
     def setUp(self):
         self.user = User.objects.create_user(
             email="jan@example.com",
@@ -81,9 +79,8 @@ class ClientProfileDetailViewTests(TestCase):
             "clients/profile_detail.html",
         )
 
-    
-class ClientProfileUpdateViewTests(TestCase):
 
+class ClientProfileUpdateViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user(
             email="jan@example.com",

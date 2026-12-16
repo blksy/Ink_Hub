@@ -5,8 +5,7 @@ from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase, override_settings
 from django.urls import reverse
 
-from artists.models import ProfessionalProfile, PortfolioItem, TattooStyle
-
+from artists.models import PortfolioItem, ProfessionalProfile, TattooStyle
 
 User = get_user_model()
 
@@ -29,7 +28,7 @@ class PortfolioItemCreateViewTests(TestCase):
             email="portfolio-client@example.com",
             password=self.password,
             role=User.Role.CLIENT,
-        )    
+        )
 
         self.url = reverse("professionals:portfolio-item-create")
 

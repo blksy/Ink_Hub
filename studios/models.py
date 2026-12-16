@@ -1,16 +1,22 @@
 import uuid
-from django.db import models
-from django.db.models import Q
-from artists.models import ProfessionalProfile, Category, TattooStyle
+from datetime import timedelta
+from decimal import Decimal
+
 from django.core.exceptions import ValidationError
 from django.core.validators import MinValueValidator
-from decimal import Decimal
-from datetime import timedelta
+from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
-from common.validators import MaxFileSizeValidator, validate_image_format, MaxImageDimensionsValidator
+from artists.models import Category, ProfessionalProfile, TattooStyle
+from common.validators import (
+    MaxFileSizeValidator,
+    MaxImageDimensionsValidator,
+    validate_image_format,
+)
 
-def default_invitation_expiry():  
+
+def default_invitation_expiry():
     return timezone.now() + timedelta(days=7)
 
 
@@ -22,7 +28,11 @@ class Studio(models.Model):
         upload_to="studios/logos/",
         blank=True,
         null=True,
-        validators=[MaxFileSizeValidator(5), validate_image_format, MaxImageDimensionsValidator(4096,4096)],
+        validators=[
+            MaxFileSizeValidator(5),
+            validate_image_format,
+            MaxImageDimensionsValidator(4096, 4096),
+        ],
     )
 
     categories = models.ManyToManyField(
@@ -44,8 +54,8 @@ class Studio(models.Model):
     )
 
     phone_number = models.CharField(
-        max_length= 20,
-        blank = True,
+        max_length=20,
+        blank=True,
     )
 
     created_at = models.DateTimeField(auto_now_add=True)
@@ -100,10 +110,7 @@ class StudioMembership(models.Model):
         ]
 
     def __str__(self):
-        return (
-            f"{self.professional} - "
-            f"{self.studio} ({self.get_role_display()})"
-        )
+        return f"{self.professional} - {self.studio} ({self.get_role_display()})"
 
 
 class EmployeeService(models.Model):
@@ -170,8 +177,7 @@ class EmployeeService(models.Model):
             raise ValidationError(
                 {
                     "membership": (
-                        "Employee service requires "
-                        "an active studio membership."
+                        "Employee service requires an active studio membership."
                     )
                 }
             )
@@ -219,14 +225,9 @@ class StudioInvitation(models.Model):
         return self.expires_at <= timezone.now()
 
     def is_valid(self):
-        return (
-            self.status == self.Status.PENDING
-            and not self.is_expired()
-        )
+        return self.status == self.Status.PENDING and not self.is_expired()
 
-    expires_at = models.DateTimeField(
-        default=default_invitation_expiry
-    )
+    expires_at = models.DateTimeField(default=default_invitation_expiry)
 
     class Meta:
         constraints = [

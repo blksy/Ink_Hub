@@ -48,7 +48,7 @@ class EmployeeServiceModelTests(TestCase):
             category=self.category,
             name="Strzyżenie męskie",
             price=Decimal("80.00"),  # legacy
-            duration_minutes=45,     # legacy
+            duration_minutes=45,  # legacy
         )
 
     def test_employee_service_can_be_created(self):
@@ -62,13 +62,13 @@ class EmployeeServiceModelTests(TestCase):
         self.assertEqual(
             employee_service.membership,
             self.membership,
-       )
+        )
         self.assertEqual(
             employee_service.service,
             self.service,
         )
         self.assertEqual(
-           employee_service.price,
+            employee_service.price,
             Decimal("90.00"),
         )
         self.assertEqual(
@@ -89,7 +89,7 @@ class EmployeeServiceModelTests(TestCase):
             employee_service,
             self.membership.employee_services.all(),
         )
-    
+
         self.assertIn(
             employee_service,
             self.service.employee_services.all(),

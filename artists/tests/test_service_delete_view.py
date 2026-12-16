@@ -7,7 +7,6 @@ from django.urls import reverse
 from artists.models import Category, ProfessionalProfile, Service
 from studios.models import Studio, StudioMembership
 
-
 User = get_user_model()
 
 
@@ -67,10 +66,7 @@ class ServiceDeleteViewTests(TestCase):
 
         self.url = reverse(
             "professionals:service-delete",
-            kwargs={
-                "studio_pk": self.studio.pk,
-                "pk": self.service.pk
-            },
+            kwargs={"studio_pk": self.studio.pk, "pk": self.service.pk},
         )
 
     def test_owner_can_access_service_delete_view(self):
@@ -89,9 +85,7 @@ class ServiceDeleteViewTests(TestCase):
 
         self.client.get(self.url)
 
-        self.assertTrue(
-            Service.objects.filter(pk=self.service.pk).exists()
-        )
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
 
     def test_anonymous_user_is_redirected_to_login(self):
         response = self.client.get(self.url)
@@ -104,9 +98,7 @@ class ServiceDeleteViewTests(TestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 403)
-        self.assertTrue(
-            Service.objects.filter(pk=self.service.pk).exists()
-        )
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
 
     def test_professional_without_membership_cannot_delete_service(self):
         self.client.force_login(self.other_user)
@@ -114,9 +106,7 @@ class ServiceDeleteViewTests(TestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 403)
-        self.assertTrue(
-            Service.objects.filter(pk=self.service.pk).exists()
-        )
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
 
     def test_owner_can_delete_service(self):
         self.client.force_login(self.professional_user)
@@ -124,9 +114,7 @@ class ServiceDeleteViewTests(TestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 302)
-        self.assertFalse(
-            Service.objects.filter(pk=self.service.pk).exists()
-        )
+        self.assertFalse(Service.objects.filter(pk=self.service.pk).exists())
 
     def test_manager_can_access_service_delete_view(self):
         self.membership.role = StudioMembership.Role.MANAGER
@@ -138,7 +126,6 @@ class ServiceDeleteViewTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
 
-
     def test_employee_cannot_delete_service(self):
         self.membership.role = StudioMembership.Role.EMPLOYEE
         self.membership.save()
@@ -148,10 +135,7 @@ class ServiceDeleteViewTests(TestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 403)
-        self.assertTrue(
-            Service.objects.filter(pk=self.service.pk).exists()
-        )
-
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
 
     def test_inactive_member_cannot_delete_service(self):
         self.membership.status = StudioMembership.Status.INACTIVE
@@ -162,9 +146,7 @@ class ServiceDeleteViewTests(TestCase):
         response = self.client.post(self.url)
 
         self.assertEqual(response.status_code, 403)
-        self.assertTrue(
-            Service.objects.filter(pk=self.service.pk).exists()
-        )
+        self.assertTrue(Service.objects.filter(pk=self.service.pk).exists())
 
     def test_cannot_delete_service_from_another_studio(self):
         other_studio = Studio.objects.create(
@@ -195,6 +177,4 @@ class ServiceDeleteViewTests(TestCase):
         response = self.client.post(url)
 
         self.assertEqual(response.status_code, 404)
-        self.assertTrue(
-            Service.objects.filter(pk=other_service.pk).exists()
-        )
+        self.assertTrue(Service.objects.filter(pk=other_service.pk).exists())
