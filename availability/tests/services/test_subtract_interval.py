@@ -1,18 +1,15 @@
 """Tests for time interval subtraction."""
 
-from datetime import datetime
+from datetime import date
 
 from django.test import SimpleTestCase
-from django.utils import timezone
 
 from availability.services import subtract_interval
+from availability.tests.helpers import make_datetime
 
 
 class SubtractIntervalTests(SimpleTestCase):
-    @staticmethod
-    def make_datetime(hour: int, minute: int = 0) -> datetime:
-        """Create an aware datetime for the fixed test date."""
-        return timezone.make_aware(datetime(2026, 12, 7, hour, minute))
+    target_date = date(2026, 12, 7)
 
     def test_subtract_interval_scenarios(self):
         cases = [
@@ -58,20 +55,23 @@ class SubtractIntervalTests(SimpleTestCase):
             ),
         ]
         working_interval = (
-            self.make_datetime(9),
-            self.make_datetime(17),
+            make_datetime(self.target_date, 9),
+            make_datetime(self.target_date, 17),
         )
         for name, blocked, expected in cases:
             with self.subTest(scenario=name):
                 blocked_start, blocked_end = blocked
 
                 blocked_interval = (
-                    self.make_datetime(blocked_start),
-                    self.make_datetime(blocked_end),
+                    make_datetime(self.target_date, blocked_start),
+                    make_datetime(self.target_date, blocked_end),
                 )
 
                 expected_intervals = [
-                    (self.make_datetime(start), self.make_datetime(end))
+                    (
+                        make_datetime(self.target_date, start),
+                        make_datetime(self.target_date, end),
+                    )
                     for start, end in expected
                 ]
 

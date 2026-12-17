@@ -1,36 +1,16 @@
 """Tests for daily working hours retrieval and filtering."""
 
-from datetime import date, time
-
-from django.test import TestCase
+from datetime import time
 
 from artists.models import ProfessionalProfile
 from availability.models import WorkingHours
 from availability.services import get_working_hours_for_date
-from studios.models import Studio, StudioMembership
+from availability.tests.base import AvailabilityTestCase
+from studios.models import StudioMembership
 from users.models import User
 
 
-class GetWorkingHoursForDateTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        cls.user = User.objects.create_user(
-            email="professional@example.com",
-            password="testpass123",
-            role=User.Role.PROFESSIONAL,
-        )
-        cls.professional = ProfessionalProfile.objects.create(user=cls.user)
-        cls.studio = Studio.objects.create(
-            name="Dark Ink Studio",
-            location="Poznan",
-        )
-        cls.membership = StudioMembership.objects.create(
-            studio=cls.studio,
-            professional=cls.professional,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
-        )
-
+class GetWorkingHoursForDateTests(AvailabilityTestCase):
     def test_returns_working_hours_for_correct_weekday(self):
         monday_hours = WorkingHours.objects.create(
             membership=self.membership,
@@ -53,10 +33,10 @@ class GetWorkingHoursForDateTests(TestCase):
             end_time=time(14, 0),
             is_active=True,
         )
-        target_date = date(2026, 12, 7)
 
         result = get_working_hours_for_date(
-            membership=self.membership, target_date=target_date
+            membership=self.membership,
+            target_date=self.target_date,
         )
         self.assertQuerySetEqual(result, [monday_hours])
 
@@ -76,10 +56,9 @@ class GetWorkingHoursForDateTests(TestCase):
             is_active=False,
         )
 
-        target_date = date(2026, 12, 7)
-
         result = get_working_hours_for_date(
-            membership=self.membership, target_date=target_date
+            membership=self.membership,
+            target_date=self.target_date,
         )
 
         self.assertQuerySetEqual(result, [active_hours])
@@ -113,10 +92,9 @@ class GetWorkingHoursForDateTests(TestCase):
             is_active=True,
         )
 
-        target_date = date(2026, 12, 7)
-
         result = get_working_hours_for_date(
-            membership=self.membership, target_date=target_date
+            membership=self.membership,
+            target_date=self.target_date,
         )
 
         self.assertQuerySetEqual(result, [expected_hours])
@@ -144,11 +122,9 @@ class GetWorkingHoursForDateTests(TestCase):
             is_active=True,
         )
 
-        target_date = date(2026, 12, 7)
-
         result = get_working_hours_for_date(
             membership=self.membership,
-            target_date=target_date,
+            target_date=self.target_date,
         )
 
         self.assertQuerySetEqual(
@@ -157,11 +133,10 @@ class GetWorkingHoursForDateTests(TestCase):
         )
 
     def test_returns_empty_queryset_when_no_working_hours(self):
-        target_date = date(2026, 12, 7)
 
         result = get_working_hours_for_date(
             membership=self.membership,
-            target_date=target_date,
+            target_date=self.target_date,
         )
 
         self.assertQuerySetEqual(result, [])
