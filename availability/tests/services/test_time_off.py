@@ -2,13 +2,11 @@
 
 from datetime import date
 
-from artists.models import ProfessionalProfile
 from availability.models import TimeOff
 from availability.services import get_time_off_for_date
 from availability.tests.base import AvailabilityTestCase
+from availability.tests.factories import create_membership
 from availability.tests.helpers import make_datetime
-from studios.models import StudioMembership
-from users.models import User
 
 
 class GetTimeOffForDateTests(AvailabilityTestCase):
@@ -117,19 +115,9 @@ class GetTimeOffForDateTests(AvailabilityTestCase):
         self.assertQuerySetEqual(result, [])
 
     def test_excludes_time_off_from_other_memberships(self):
-        other_user = User.objects.create_user(
-            email="other@example.com",
-            password="testpass123",
-            role=User.Role.PROFESSIONAL,
-        )
-        other_professional = ProfessionalProfile.objects.create(
-            user=other_user,
-        )
-        other_membership = StudioMembership.objects.create(
+        other_membership = create_membership(
             studio=self.studio,
-            professional=other_professional,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
+            email="other@example.com",
         )
 
         expected_time_off = TimeOff.objects.create(

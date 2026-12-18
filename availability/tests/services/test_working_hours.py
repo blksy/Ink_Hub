@@ -2,12 +2,10 @@
 
 from datetime import time
 
-from artists.models import ProfessionalProfile
 from availability.models import WorkingHours
 from availability.services import get_working_hours_for_date
 from availability.tests.base import AvailabilityTestCase
-from studios.models import StudioMembership
-from users.models import User
+from availability.tests.factories import create_membership
 
 
 class GetWorkingHoursForDateTests(AvailabilityTestCase):
@@ -64,17 +62,9 @@ class GetWorkingHoursForDateTests(AvailabilityTestCase):
         self.assertQuerySetEqual(result, [active_hours])
 
     def test_excludes_other_memberships(self):
-        other_user = User.objects.create_user(
-            email="other@example.com",
-            password="testpass123",
-            role=User.Role.PROFESSIONAL,
-        )
-        other_professional = ProfessionalProfile.objects.create(user=other_user)
-        other_membership = StudioMembership.objects.create(
+        other_membership = create_membership(
             studio=self.studio,
-            professional=other_professional,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
+            email="other@example.com",
         )
 
         expected_hours = WorkingHours.objects.create(
@@ -84,6 +74,7 @@ class GetWorkingHoursForDateTests(AvailabilityTestCase):
             end_time=time(17, 0),
             is_active=True,
         )
+
         WorkingHours.objects.create(
             membership=other_membership,
             weekday=0,

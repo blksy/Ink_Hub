@@ -2,9 +2,8 @@ from datetime import date
 
 from django.test import TestCase
 
-from artists.models import ProfessionalProfile
-from studios.models import Studio, StudioMembership
-from users.models import User
+from availability.tests.factories import create_membership
+from studios.models import Studio
 
 
 class AvailabilityTestCase(TestCase):
@@ -12,22 +11,16 @@ class AvailabilityTestCase(TestCase):
 
     @classmethod
     def setUpTestData(cls):
-        cls.user = User.objects.create_user(
-            email="professional@example.com",
-            password="testpass123",
-            role=User.Role.PROFESSIONAL,
-        )
-        cls.professional = ProfessionalProfile.objects.create(
-            user=cls.user,
-        )
         cls.studio = Studio.objects.create(
             name="Dark Ink Studio",
             location="Poznan",
         )
-        cls.membership = StudioMembership.objects.create(
+        cls.membership = create_membership(
             studio=cls.studio,
-            professional=cls.professional,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
+            email="professional@example.com",
         )
+
+        cls.professional = cls.membership.professional
+        cls.user = cls.professional.user
+
         cls.target_date = date(2026, 12, 7)
