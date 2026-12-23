@@ -1,41 +1,18 @@
-from datetime import datetime, timedelta
+"""Tests for time off model validation."""
+
+from datetime import timedelta
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
-from django.utils import timezone
 
-from artists.models import ProfessionalProfile
 from availability.models import TimeOff
-from studios.models import Studio, StudioMembership
-from users.models import User
+from availability.tests.base import AvailabilityTestCase
+from availability.tests.factories import create_membership
+from availability.tests.helpers import make_datetime
 
 
-class TimeOffModelTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        cls.user = User.objects.create_user(
-            email="employee@example.com",
-            role=User.Role.PROFESSIONAL,
-        )
-
-        cls.profile = ProfessionalProfile.objects.create(
-            user=cls.user,
-        )
-
-        cls.studio = Studio.objects.create(
-            name="Test Studio",
-            location="Poznan",
-        )
-
-        cls.membership = StudioMembership.objects.create(
-            studio=cls.studio,
-            professional=cls.profile,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
-        )
-
+class TimeOffModelTests(AvailabilityTestCase):
     def test_can_create_time_off(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
         end = start + timedelta(hours=2)
 
         time_off = TimeOff(
@@ -57,7 +34,7 @@ class TimeOffModelTests(TestCase):
         self.assertIsNotNone(time_off.created_at)
 
     def test_end_at_must_be_after_start_at(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 12, 0))
+        start = make_datetime(self.target_date, 12)
         end = start - timedelta(hours=2)
 
         time_off = TimeOff(
@@ -73,7 +50,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 0)
 
     def test_equal_start_and_end_are_rejected(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
 
         time_off = TimeOff(
             membership=self.membership,
@@ -88,7 +65,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 0)
 
     def test_overlapping_time_off_is_rejected(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
 
         first = TimeOff(
             membership=self.membership,
@@ -112,7 +89,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 1)
 
     def test_adjacent_time_off_is_allowed(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
 
         first = TimeOff(
             membership=self.membership,
@@ -135,7 +112,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 2)
 
     def test_editing_existing_time_off_does_not_conflict_with_itself(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
 
         time_off = TimeOff(
             membership=self.membership,
@@ -157,23 +134,12 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(time_off.end_at, new_end)
 
     def test_different_memberships_can_have_same_time_off(self):
-        second_user = User.objects.create_user(
-            email="second_employee@example.com",
-            role=User.Role.PROFESSIONAL,
-        )
-
-        second_profile = ProfessionalProfile.objects.create(
-            user=second_user,
-        )
-
-        second_membership = StudioMembership.objects.create(
+        second_membership = create_membership(
             studio=self.studio,
-            professional=second_profile,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
+            email="second_employee@example.com",
         )
 
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
         end = start + timedelta(hours=2)
 
         first = TimeOff(
@@ -201,7 +167,7 @@ class TimeOffModelTests(TestCase):
         )
 
     def test_multi_day_time_off_is_allowed(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 0, 0))
+        start = make_datetime(self.target_date, 0)
         end = start + timedelta(days=7)
 
         time_off = TimeOff(
@@ -222,7 +188,7 @@ class TimeOffModelTests(TestCase):
         )
 
     def test_time_off_inside_existing_period_is_rejected(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
 
         first = TimeOff(
             membership=self.membership,
@@ -246,7 +212,7 @@ class TimeOffModelTests(TestCase):
         self.assertEqual(TimeOff.objects.count(), 1)
 
     def test_reason_is_optional(self):
-        start = timezone.make_aware(datetime(2026, 11, 24, 10, 0))
+        start = make_datetime(self.target_date, 10)
 
         time_off = TimeOff(
             membership=self.membership,

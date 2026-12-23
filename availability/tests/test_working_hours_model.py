@@ -1,33 +1,15 @@
+"""Tests for working hours model validation."""
+
 from datetime import time
 
 from django.core.exceptions import ValidationError
-from django.test import TestCase
 
-from artists.models import ProfessionalProfile
 from availability.models import WorkingHours
-from studios.models import Studio, StudioMembership
-from users.models import User
+from availability.tests.base import AvailabilityTestCase
+from availability.tests.factories import create_membership
 
 
-class WorkingHoursModelTests(TestCase):
-    @classmethod
-    def setUpTestData(cls):
-        cls.user = User.objects.create_user(
-            email="employee@example.com",
-            role=User.Role.PROFESSIONAL,
-        )
-        cls.profile = ProfessionalProfile.objects.create(user=cls.user)
-        cls.studio = Studio.objects.create(
-            name="Test Studio",
-            location="Poznan",
-        )
-        cls.membership = StudioMembership.objects.create(
-            studio=cls.studio,
-            professional=cls.profile,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
-        )
-
+class WorkingHoursModelTests(AvailabilityTestCase):
     def test_can_create_working_hours(self):
         working_hours = WorkingHours(
             membership=self.membership,
@@ -182,20 +164,9 @@ class WorkingHoursModelTests(TestCase):
         )
 
     def test_different_memberships_can_have_same_hours(self):
-        second_user = User.objects.create_user(
-            email="second_employee@example.com",
-            role=User.Role.PROFESSIONAL,
-        )
-
-        second_profile = ProfessionalProfile.objects.create(
-            user=second_user,
-        )
-
-        second_membership = StudioMembership.objects.create(
+        second_membership = create_membership(
             studio=self.studio,
-            professional=second_profile,
-            role=StudioMembership.Role.EMPLOYEE,
-            status=StudioMembership.Status.ACTIVE,
+            email="second_employee@example.com",
         )
 
         working_hour1 = WorkingHours(
