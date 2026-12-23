@@ -1,3 +1,5 @@
+"""Business logic for calculating professional availability."""
+
 from datetime import date, datetime, time, timedelta
 
 from django.db.models import QuerySet
@@ -36,6 +38,8 @@ def get_working_intervals_for_date(
     target_date: date,
 ) -> list[tuple[datetime, datetime]]:
     """Convert working hours into timezone-aware datetime intervals.
+
+    Intervals are constructed using Django's current time zone.
 
     Args:
         membership: The professional's studio membership.
@@ -76,6 +80,8 @@ def get_time_off_for_date(
     target_date: date,
 ) -> QuerySet[TimeOff]:
     """Retrieve time off periods overlapping the specified date.
+
+    Day boundaries are calculated using Django's current time zone.
 
     Args:
         membership: The professional's studio membership.
@@ -161,9 +167,9 @@ def get_available_intervals_for_date(
         )
         new_available_intervals = []
 
-        for working_interval in available_intervals:
+        for available_interval in available_intervals:
             remaining_intervals = subtract_interval(
-                working_interval,
+                available_interval,
                 blocked_interval,
             )
             new_available_intervals.extend(remaining_intervals)

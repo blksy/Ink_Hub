@@ -226,3 +226,17 @@ class TimeOffModelTests(AvailabilityTestCase):
 
         self.assertEqual(TimeOff.objects.count(), 1)
         self.assertEqual(time_off.reason, "")
+
+    def test_string_representation(self):
+        start = make_datetime(self.target_date, 10)
+        end = start + timedelta(hours=2)
+
+        time_off = TimeOff(
+            membership=self.membership,
+            start_at=start,
+            end_at=end,
+        )
+
+        expected = f"{self.membership.professional} - {start} to {end}"
+
+        self.assertEqual(str(time_off), expected)

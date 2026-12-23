@@ -1,8 +1,16 @@
+"""Models for managing professional working hours and absences."""
+
 from django.core.exceptions import ValidationError
 from django.db import models
 
 
 class WorkingHours(models.Model):
+    """Represent a recurring weekly working interval for a studio membership.
+
+    Multiple non-overlapping intervals are allowed on the same weekday.
+    Inactive intervals do not block active working hours.
+    """
+
     membership = models.ForeignKey(
         "studios.StudioMembership",
         on_delete=models.CASCADE,
@@ -27,7 +35,13 @@ class WorkingHours(models.Model):
 
     is_active = models.BooleanField(default=True)
 
-    def clean(self):
+    def clean(self) -> None:
+        """Validate working hours and detect overlapping active intervals.
+
+        Raises:
+            ValidationError: If the weekday is invalid, the end time
+                is not after the start time, or active intervals overlap.
+        """
         super().clean()
 
         if (
@@ -71,6 +85,12 @@ class WorkingHours(models.Model):
 
 
 class TimeOff(models.Model):
+    """Represent a temporary absence for a studio membership.
+
+    Absences may span multiple days but cannot overlap with
+    another absence belonging to the same membership.
+    """
+
     membership = models.ForeignKey(
         "studios.StudioMembership",
         on_delete=models.CASCADE,
@@ -91,6 +111,12 @@ class TimeOff(models.Model):
     )
 
     def clean(self):
+        """Validate the absence period and detect overlapping absences.
+
+        Raises:
+            ValidationError: If the end datetime is not after the start
+                datetime or the absence overlaps an existing period.
+        """
         super().clean()
 
         if (
@@ -113,7 +139,5 @@ class TimeOff(models.Model):
                 {"start_at": ("Time off overlaps with an existing absence.")}
             )
 
-        def __str__(self):
-            return (
-                f"{self.membership.professional} -  - {self.start_at} to {self.end_at}"
-            )
+    def __str__(self):
+        return f"{self.membership.professional} - {self.start_at} to {self.end_at}"
