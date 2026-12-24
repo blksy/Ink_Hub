@@ -203,3 +203,48 @@ class WorkingHoursModelTests(AvailabilityTestCase):
             working_hour1.membership.studio_id,
             working_hour2.membership.studio_id,
         )
+
+    def test_string_representation(self):
+        start = time(9, 0)
+        end = time(17, 0)
+        working_hours = WorkingHours(
+            membership=self.membership,
+            weekday=0,
+            start_time=start,
+            end_time=end,
+        )
+
+        expected = (
+            f"{self.membership.professional} - Poniedziałek (09:00:00 - 17:00:00)"
+        )
+
+        self.assertEqual(str(working_hours), expected)
+
+    def test_equal_start_and_end_times_are_rejected(self):
+        start = time(9, 0)
+        end = time(9, 0)
+
+        working_hours = WorkingHours(
+            membership=self.membership,
+            weekday=0,
+            start_time=start,
+            end_time=end,
+        )
+
+        with self.assertRaises(ValidationError) as context:
+            working_hours.full_clean()
+
+        self.assertIn(
+            "end_time",
+            context.exception.message_dict,
+        )
+
+        self.assertEqual(
+            WorkingHours.objects.count(),
+            0,
+        )
+
+    def subtract_interval():
+        (("exact_match", (9, 17), []),)
+
+    

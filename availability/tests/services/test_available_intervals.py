@@ -206,3 +206,59 @@ class GetAvailableIntervalsForDateTests(AvailabilityTestCase):
         )
 
         self.assertEqual(result, expected)
+
+    def test_preserves_working_intervals_when_time_off_is_before_work(self):
+        WorkingHours.objects.create(
+            membership=self.membership,
+            weekday=self.target_date.weekday(),
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+        )
+
+        TimeOff.objects.create(
+            membership=self.membership,
+            start_at=make_datetime(self.target_date, 7),
+            end_at=make_datetime(self.target_date, 8),
+        )
+
+        result = get_available_intervals_for_date(
+            self.membership,
+            self.target_date,
+        )
+
+        expected = [
+            (
+                make_datetime(self.target_date, 9),
+                make_datetime(self.target_date, 17),
+            ),
+        ]
+
+        self.assertEqual(result, expected)
+
+    def test_preserves_working_intervals_when_time_off_is_after_work(self):
+        WorkingHours.objects.create(
+            membership=self.membership,
+            weekday=self.target_date.weekday(),
+            start_time=time(9, 0),
+            end_time=time(17, 0),
+        )
+
+        TimeOff.objects.create(
+            membership=self.membership,
+            start_at=make_datetime(self.target_date, 18),
+            end_at=make_datetime(self.target_date, 19),
+        )
+
+        result = get_available_intervals_for_date(
+            self.membership,
+            self.target_date,
+        )
+
+        expected = [
+            (
+                make_datetime(self.target_date, 9),
+                make_datetime(self.target_date, 17),
+            ),
+        ]
+
+        self.assertEqual(result, expected)
