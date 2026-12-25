@@ -7,7 +7,7 @@ from django.db import models
 class WorkingHours(models.Model):
     """Represent a recurring weekly working interval for a studio membership.
 
-    Multiple non-overlapping intervals are allowed on the same weekday.
+    Multiple non-overlapping active intervals are allowed on the same weekday.
     Inactive intervals do not block active working hours.
     """
 
@@ -76,7 +76,7 @@ class WorkingHours(models.Model):
                 {"start_time": "Working hours overlap with an existing interval."}
             )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return (
             f"{self.membership.professional} - "
             f"{self.get_weekday_display()} "
@@ -110,7 +110,7 @@ class TimeOff(models.Model):
         auto_now_add=True,
     )
 
-    def clean(self):
+    def clean(self) -> None:
         """Validate the absence period and detect overlapping absences.
 
         Raises:
@@ -139,5 +139,5 @@ class TimeOff(models.Model):
                 {"start_at": ("Time off overlaps with an existing absence.")}
             )
 
-    def __str__(self):
+    def __str__(self) -> str:
         return f"{self.membership.professional} - {self.start_at} to {self.end_at}"
