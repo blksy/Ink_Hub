@@ -177,3 +177,95 @@ def get_available_intervals_for_date(
         available_intervals = new_available_intervals
 
     return available_intervals
+
+
+def round_up_to_slot_boundary(
+    value: datetime,
+    step_minutes: int = 15,
+) -> datetime:
+    """Round a datetime up to the nearest slot boundary.
+
+    Slot boundaries are calculated relative to midnight.
+    Datetimes already aligned with the slot grid remain unchanged.
+    Seconds and microseconds are taken into account when rounding.
+
+    Args:
+        value: The datetime to round up.
+        step_minutes: The interval between slot boundaries in minutes.
+
+    Returns:
+        A datetime aligned with the nearest slot boundary at or
+        after the original datetime.
+
+    Raises:
+        ValueError: If step_minutes is not greater than zero.
+    """
+    if step_minutes <= 0:
+        raise ValueError("Step minutes must be greater than zero.")
+
+    # Round up to the next full minute if necessary.
+    if value.second or value.microsecond:
+        value = value.replace(second=0, microsecond=0)
+        value += timedelta(minutes=1)
+
+    total_minutes = value.hour * 60 + value.minute
+
+    remainder = total_minutes % step_minutes
+
+    # Preserve datetimes that are already aligned with the slot grid.
+    minutes_to_add = (step_minutes - remainder) % step_minutes
+
+    return value + timedelta(minutes=minutes_to_add)
+
+
+def generate_slots_for_interval(
+    available_interval: tuple[datetime, datetime],
+    duration_minutes: int,
+    step_minutes: int = 15,
+) -> list[tuple[datetime, datetime]]:
+    """Generate possible appointment slots within an available interval.
+
+    Each slot must accommodate the full service duration.
+    Slots may overlap because they represent alternative
+    appointment start times.
+
+    A slot may end exactly at the end of the available interval.
+    Slot generation currently starts at the interval's beginning.
+
+    Args:
+        available_interval: The start and end of the available interval.
+        duration_minutes: The required service duration in minutes.
+        step_minutes: The interval between consecutive slot start times
+            in minutes.
+
+    Returns:
+        A chronological list of slots represented by start and end
+        datetimes. An empty list if no appointment fits.
+
+    Raises:
+        ValueError: If duration_minutes or step_minutes is not
+            greater than zero.
+    """
+    if duration_minutes <= 0:
+        raise ValueError("Duration must be greater than zero.")
+
+    if step_minutes <= 0:
+        raise ValueError("Step minutes must be greater than zero.")
+
+    available_start, available_end = available_interval
+
+    duration = timedelta(minutes=duration_minutes)
+    step = timedelta(minutes=step_minutes)
+
+    slots = []
+
+    current_start = available_start
+
+    while current_start + duration <= available_end:
+        current_end = current_start + duration
+
+        slots.append((current_start, current_end))
+
+        current_start += step
+
+    return slots
