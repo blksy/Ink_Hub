@@ -230,13 +230,17 @@ def generate_slots_for_interval(
     appointment start times.
 
     A slot may end exactly at the end of the available interval.
-    Slot generation currently starts at the interval's beginning.
+    Slot start times are aligned with a time grid relative to midnight.
+
+    Available interval boundaries are converted to Django's
+    current time zone before slot generation.
 
     Args:
-        available_interval: The start and end of the available interval.
+        available_interval: The start and end of the available
+            interval as timezone-aware datetimes.
         duration_minutes: The required service duration in minutes.
-        step_minutes: The interval between consecutive slot start times
-            in minutes.
+        step_minutes: The interval between consecutive slot start
+        times in minutes.
 
     Returns:
         A chronological list of slots represented by start and end
@@ -244,7 +248,8 @@ def generate_slots_for_interval(
 
     Raises:
         ValueError: If duration_minutes or step_minutes is not
-            greater than zero.
+            greater than zero, or if an interval boundary is
+            a naive datetime.
     """
     if duration_minutes <= 0:
         raise ValueError("Duration must be greater than zero.")
@@ -254,12 +259,15 @@ def generate_slots_for_interval(
 
     available_start, available_end = available_interval
 
+    available_start = timezone.localtime(available_start)
+    available_end = timezone.localtime(available_end)
+
     duration = timedelta(minutes=duration_minutes)
     step = timedelta(minutes=step_minutes)
 
     slots = []
 
-    current_start = available_start
+    current_start = round_up_to_slot_boundary(available_start, step_minutes)
 
     while current_start + duration <= available_end:
         current_end = current_start + duration
@@ -269,3 +277,45 @@ def generate_slots_for_interval(
         current_start += step
 
     return slots
+
+
+def merge_adjacent_intervals(
+    intervals: list[tuple[datetime, datetime]],
+) -> list[tuple[datetime, datetime]]:
+    """Merge overlapping and adjacent datetime intervals.
+
+    Intervals are sorted by their start time before merging.
+    Gaps between intervals are preserved.
+
+    The original input list is not modified.
+    All intervals are assumed to have valid, comparable boundaries.
+
+    Args:
+        intervals: A list of datetime intervals represented
+            by start and end datetimes.
+
+    Returns:
+        A chronological list of merged, non-overlapping intervals.
+        An empty list if no intervals are provided.
+    """
+    if not intervals:
+        return []
+
+    sorted_intervals = sorted(
+        intervals,
+        key=lambda interval: interval[0],
+    )
+
+    merged_intervals = [sorted_intervals[0]]
+
+    for interval in sorted_intervals[1:]:
+        current_start, current_end = interval
+        last_start, last_end = merged_intervals[-1]
+
+        if current_start <= last_end:
+            new_end = max(last_end, current_end)
+            merged_intervals[-1] = (last_start, new_end)
+        else:
+            merged_intervals.append(interval)
+
+    return merged_intervals
