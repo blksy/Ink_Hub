@@ -319,3 +319,57 @@ def merge_adjacent_intervals(
             merged_intervals.append(interval)
 
     return merged_intervals
+
+
+def get_available_slots_for_date(
+    membership: StudioMembership,
+    target_date: date,
+    duration_minutes: int,
+    step_minutes: int = 15,
+) -> list[tuple[datetime, datetime]]:
+    """Generate available appointment slots for a specific date.
+
+    Available intervals are calculated from working hours and
+    time off, then merged before generating appointment slots.
+
+    Existing bookings are not considered.
+
+    Args:
+        membership: The professional's studio membership.
+        target_date: The date for which to generate slots.
+        duration_minutes: The required service duration in minutes.
+        step_minutes: The interval between slot start times in minutes.
+
+    Returns:
+        A chronological list of available appointment slots.
+        An empty list if no appointment fits.
+
+    Raises:
+        ValueError: If duration_minutes or step_minutes is not
+            greater than zero.
+    """
+    if duration_minutes <= 0:
+        raise ValueError("Duration must be greater than zero.")
+
+    if step_minutes <= 0:
+        raise ValueError("Step minutes must be greater than zero.")
+
+    available_intervals = get_available_intervals_for_date(
+        membership,
+        target_date,
+    )
+
+    merged_intervals = merge_adjacent_intervals(available_intervals)
+
+    slots = []
+
+    for interval in merged_intervals:
+        interval_slots = generate_slots_for_interval(
+            interval,
+            duration_minutes,
+            step_minutes,
+        )
+
+        slots.extend(interval_slots)
+
+    return slots
